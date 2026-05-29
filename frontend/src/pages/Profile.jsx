@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Topnav from '../components/Topnav';
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 import LocationPicker from "../components/LocationPicker";
+import ImageCropperModal from "../components/ImageCropperModal";
 
 const AVATAR_COLORS = [
   "#006397", "#10b981", "#ef4444", "#f59e0b",
@@ -17,13 +18,20 @@ const WILAYAS = [
   'Illizi','Bordj Bou Arreridj','Boumerdès','El Tarf','Tindouf','Tissemsilt',
   'El Oued','Khenchela','Souk Ahras','Tipaza','Mila','Aïn Defla','Naâma',
   'Aïn Témouchent','Ghardaïa','Relizane','Timimoun','Touggourt',
-]
+];
 const SECTORS = [
   'Technology','Finance','Healthcare','Education','Construction','Retail',
   'Manufacturing','Logistics','Energy','Telecommunications','Media','Agriculture',
   'Tourism','Real Estate','Legal','Consulting','Other',
-]
-const COMPANY_SIZES = ['1-10','11-50','51-200','201-500','500+']
+];
+const COMPANY_SIZES = ['1-10','11-50','51-200','201-500','500+'];
+
+/** Convert /uploads/... relative paths to full absolute URL */
+const resolveUrl = (src) => {
+  if (!src) return null;
+  if (src.startsWith("http")) return src;
+  return `http://localhost:8080${src}`;
+};
 
 export default function Profile() {
   const { user, updateUser } = useAuth();
@@ -36,23 +44,31 @@ export default function Profile() {
     avatarColor: "#006397", dob: "",
   });
 
-  // Company-specific fields (recruiter only)
   const [companyForm, setCompanyForm] = useState({
     company: "", companyAbout: "", companySector: "",
     companySize: "", companyWilaya: "", companyWebsite: "",
-    companyLogo: "", companyBanner: "",
     companyLat: "", companyLng: "",
   });
 
-  const [loading, setLoading]   = useState(true);
-  const [saving, setSaving]     = useState(false);
-  const [savingCo, setSavingCo] = useState(false);
-  const [msg, setMsg]           = useState({ type: "", text: "" });
-  const [msgCo, setMsgCo]       = useState({ type: "", text: "" });
+  // Image URLs stored separately — kept as relative paths from backend
+  const [avatarImg,   setAvatarImg]   = useState(null); // relative or null
+  const [logoImg,     setLogoImg]     = useState(null); // relative or null
+  const [bannerImg,   setBannerImg]   = useState(null); // relative or null
 
-  const flash  = (type, text) => { setMsg({type,text});   setTimeout(() => setMsg({type:'',text:''}), 3500) }
-  const flashCo= (type, text) => { setMsgCo({type,text}); setTimeout(() => setMsgCo({type:'',text:''}), 3500) }
+  const [loading,   setLoading]   = useState(true);
+  const [saving,    setSaving]    = useState(false);
+  const [savingCo,  setSavingCo]  = useState(false);
+  const [msg,       setMsg]       = useState({ type: "", text: "" });
+  const [msgCo,     setMsgCo]     = useState({ type: "", text: "" });
 
+  // Cropper modal state
+  const [cropModal, setCropModal] = useState({ open: false, type: "avatar" });
+  const [uploadingImg, setUploadingImg] = useState(null); // null | "avatar" | "logo" | "banner"
+
+  const flash   = (type, text) => { setMsg({type,text});   setTimeout(() => setMsg({type:'',text:''}), 4000); };
+  const flashCo = (type, text) => { setMsgCo({type,text}); setTimeout(() => setMsgCo({type:'',text:''}), 4000); };
+
+  // ── Load user data ────────────────────────────────────────────────
   useEffect(() => {
     api.get("/auth/me").then((r) => {
       const u = r.data;
@@ -66,19 +82,20 @@ export default function Profile() {
         avatarColor: u.avatarColor || "#006397",
         dob:         u.dob ? u.dob.split('T')[0] : "",
       }));
+      setAvatarImg(u.avatarImage || null);
       if (u.role === 'recruiter') {
         setCompanyForm({
-          company:       u.company       || "",
-          companyAbout:  u.companyAbout  || "",
-          companySector: u.companySector || "",
-          companySize:   u.companySize   || "",
-          companyWilaya: u.companyWilaya || "",
-          companyWebsite:u.companyWebsite|| "",
-          companyLogo:   u.companyLogo   || "",
-          companyBanner: u.companyBanner || "",
-          companyLat:    u.companyCoordinates?.lat != null ? String(u.companyCoordinates.lat) : "",
-          companyLng:    u.companyCoordinates?.lng != null ? String(u.companyCoordinates.lng) : "",
+          company:        u.company        || "",
+          companyAbout:   u.companyAbout   || "",
+          companySector:  u.companySector  || "",
+          companySize:    u.companySize    || "",
+          companyWilaya:  u.companyWilaya  || "",
+          companyWebsite: u.companyWebsite || "",
+          companyLat:     u.companyCoordinates?.lat != null ? String(u.companyCoordinates.lat) : "",
+          companyLng:     u.companyCoordinates?.lng != null ? String(u.companyCoordinates.lng) : "",
         });
+        setLogoImg(u.companyLogo   || null);
+        setBannerImg(u.companyBanner || null);
       }
     }).finally(() => setLoading(false));
   }, []);
@@ -86,7 +103,51 @@ export default function Profile() {
   const handle   = (e) => setForm({ ...form, [e.target.name]: e.target.value });
   const handleCo = (e) => setCompanyForm({ ...companyForm, [e.target.name]: e.target.value });
 
-  // ── Save personal profile ──────────────────────────────────────────────────
+  // ── Upload cropped image to backend ──────────────────────────────
+  const handleCropped = useCallback(async (blob) => {
+    const type = cropModal.type;
+    setUploadingImg(type);
+    try {
+      const fd = new FormData();
+      fd.append("image", blob, "image.jpg");
+      const { data } = await api.post(`/auth/upload-image?type=${type}`, fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      updateUser(data.user);
+      if (type === "avatar") { setAvatarImg(data.url); flash("success", "Profile photo updated!"); }
+      if (type === "logo")   { setLogoImg(data.url);   flashCo("success", "Company logo updated!"); }
+      if (type === "banner") { setBannerImg(data.url); flashCo("success", "Company banner updated!"); }
+    } catch (err) {
+      const fn = type === "avatar" ? flash : flashCo;
+      fn("error", err.response?.data?.message || "Upload failed.");
+    } finally {
+      setUploadingImg(null);
+    }
+  }, [cropModal.type]); // eslint-disable-line
+
+  // ── Remove image from backend ─────────────────────────────────────
+  const removeImage = async (type) => {
+    setUploadingImg(type);
+    try {
+      let payload = {};
+      if (type === "avatar") payload = { avatarImage: null };
+      if (type === "logo")   payload = { companyLogo: null };
+      if (type === "banner") payload = { companyBanner: null };
+
+      const { data } = await api.put("/auth/profile", payload);
+      updateUser(data.user);
+      if (type === "avatar") { setAvatarImg(null); flash("success", "Profile photo removed."); }
+      if (type === "logo")   { setLogoImg(null);   flashCo("success", "Company logo removed."); }
+      if (type === "banner") { setBannerImg(null); flashCo("success", "Company banner removed."); }
+    } catch (err) {
+      const fn = type === "avatar" ? flash : flashCo;
+      fn("error", err.response?.data?.message || "Failed to remove image.");
+    } finally {
+      setUploadingImg(null);
+    }
+  };
+
+  // ── Save personal profile ─────────────────────────────────────────
   const saveProfile = async (e) => {
     e.preventDefault();
     if (form.newPassword && form.newPassword !== form.confirmNewPassword)
@@ -111,7 +172,7 @@ export default function Profile() {
     } finally { setSaving(false); }
   };
 
-  // ── Save company profile ───────────────────────────────────────────────────
+  // ── Save company profile ──────────────────────────────────────────
   const saveCompany = async (e) => {
     e.preventDefault();
     setSavingCo(true);
@@ -123,8 +184,6 @@ export default function Profile() {
         companySize:   companyForm.companySize,
         companyWilaya: companyForm.companyWilaya,
         companyWebsite:companyForm.companyWebsite,
-        companyLogo:   companyForm.companyLogo,
-        companyBanner: companyForm.companyBanner,
         companyCoordinates: {
           lat: companyForm.companyLat ? parseFloat(companyForm.companyLat) : null,
           lng: companyForm.companyLng ? parseFloat(companyForm.companyLng) : null,
@@ -138,8 +197,13 @@ export default function Profile() {
     } finally { setSavingCo(false); }
   };
 
-  const initials = user ? `${user.fname?.[0] || ''}${user.lname?.[0] || ''}`.toUpperCase() : "?";
+  const initials    = user ? `${user.fname?.[0] || ''}${user.lname?.[0] || ''}`.toUpperCase() : "?";
   const isRecruiter = user?.role === 'recruiter';
+
+  // Resolved absolute URLs for display
+  const avatarUrl = resolveUrl(avatarImg);
+  const logoUrl   = resolveUrl(logoImg);
+  const bannerUrl = resolveUrl(bannerImg);
 
   if (loading) return (
     <div className="app-layout">
@@ -159,7 +223,7 @@ export default function Profile() {
           <p>{isRecruiter ? 'Manage your account and company branding' : 'Manage your personal information and account settings'}</p>
         </div>
 
-        {/* ── Tabs (recruiter only) ─────────────────────── */}
+        {/* ── Tabs (recruiter only) */}
         {isRecruiter && (
           <div className="company-tabs" style={{ marginBottom:28 }}>
             <button className={`company-tab${activeTab==='personal' ? ' company-tab--active' : ''}`}
@@ -175,39 +239,100 @@ export default function Profile() {
           </div>
         )}
 
-        {/* ════════════════════════════════
-            TAB 1: Personal Info
-            ════════════════════════════════ */}
+        {/* ══════════════════════════════════════
+            TAB 1 — Personal Info
+            ══════════════════════════════════════ */}
         {activeTab === 'personal' && (
           <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 24, alignItems: "start" }}>
 
             {/* Left — Avatar card */}
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
-                <div style={{
-                  width: 84, height: 84, borderRadius: "var(--radius-sm)",
-                  background: form.avatarColor,
-                  display: "grid", placeItems: "center",
-                  fontSize: 28, fontWeight: 800,
-                  fontFamily: "var(--font-headline)", color: "white",
-                  margin: "0 auto 16px",
-                }}>
-                  {initials}
+
+                {/* Avatar circle */}
+                <div style={{ position: "relative", width: 84, height: 84, margin: "0 auto 16px" }}>
+                  <div style={{
+                    width: 84, height: 84, borderRadius: "50%",
+                    background: avatarUrl ? "transparent" : form.avatarColor,
+                    overflow: "hidden",
+                    border: "3px solid var(--glass-border)",
+                    position: "relative",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 28, fontWeight: 800,
+                    fontFamily: "var(--font-headline)", color: "white",
+                  }}>
+                    {avatarUrl
+                      ? <img src={avatarUrl} alt="Avatar"
+                          style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", display:"block" }}
+                          onError={() => setAvatarImg(null)}
+                        />
+                      : initials
+                    }
+                  </div>
+                  {/* Camera button */}
+                  <button
+                    type="button"
+                    onClick={() => setCropModal({ open: true, type: "avatar" })}
+                    disabled={!!uploadingImg}
+                    style={{
+                      position: "absolute", bottom: -2, right: -2,
+                      width: 28, height: 28, borderRadius: "50%",
+                      background: "var(--accent)", border: "2px solid var(--bg-card)",
+                      display: "grid", placeItems: "center",
+                      cursor: "pointer", color: "white",
+                    }}
+                    title="Upload profile photo"
+                  >
+                    {uploadingImg === "avatar"
+                      ? <span className="spinner" style={{ width: 12, height: 12 }} />
+                      : <span className="material-symbols-outlined" style={{ fontSize: 14 }}>photo_camera</span>
+                    }
+                  </button>
                 </div>
-                <div style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 17, color: "var(--text-primary)", marginBottom: 2 }}>
+
+                <div style={{ fontFamily:"var(--font-headline)", fontWeight:800, fontSize:17, color:"var(--text-primary)", marginBottom:2 }}>
                   {form.fname} {form.lname}
                 </div>
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 20 }}>
+                <div style={{ fontSize:11, color:"var(--text-secondary)", textTransform:"uppercase", letterSpacing:"0.08em", marginBottom:20 }}>
                   {user?.role}
                 </div>
-                <div className="label-upper" style={{ marginBottom: 10 }}>Avatar color</div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>
+
+                {/* Upload / Remove avatar buttons */}
+                <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:20 }}>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    style={{ width:"100%" }}
+                    onClick={() => setCropModal({ open: true, type: "avatar" })}
+                    disabled={!!uploadingImg}
+                  >
+                    <span className="material-symbols-outlined" style={{ fontSize:15 }}>upload</span>
+                    {uploadingImg === "avatar" ? "Uploading…" : "Upload photo"}
+                  </button>
+                  {avatarUrl && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ width:"100%", color:"var(--error)", borderColor:"rgba(244,63,94,0.3)" }}
+                      onClick={() => removeImage("avatar")}
+                      disabled={!!uploadingImg}
+                    >
+                      {uploadingImg === "avatar"
+                        ? <><span className="spinner" style={{ width:12, height:12 }} /> Removing…</>
+                        : <><span className="material-symbols-outlined" style={{ fontSize:14 }}>delete</span> Remove photo</>
+                      }
+                    </button>
+                  )}
+                </div>
+
+                <div className="label-upper" style={{ marginBottom:10 }}>Avatar color (fallback)</div>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:8, justifyContent:"center" }}>
                   {AVATAR_COLORS.map((c) => (
                     <div key={c} onClick={() => setForm({ ...form, avatarColor: c })} style={{
-                      width: 26, height: 26, borderRadius: "50%", background: c, cursor: "pointer",
-                      border: form.avatarColor === c ? "2.5px solid var(--text-primary)" : "2px solid transparent",
-                      boxShadow: form.avatarColor === c ? `0 0 0 2px ${c}` : "none",
-                      transition: "all 0.15s",
+                      width:26, height:26, borderRadius:"50%", background:c, cursor:"pointer",
+                      border: form.avatarColor===c ? "2.5px solid var(--text-primary)" : "2px solid transparent",
+                      boxShadow: form.avatarColor===c ? `0 0 0 2px ${c}` : "none",
+                      transition:"all 0.15s",
                     }} />
                   ))}
                 </div>
@@ -218,13 +343,13 @@ export default function Profile() {
             <form onSubmit={saveProfile}>
               {msg.text && <div className={`alert alert-${msg.type}`} style={{ marginBottom:16 }}>{msg.text}</div>}
 
-              <div className="card" style={{ marginBottom: 16 }}>
+              <div className="card" style={{ marginBottom:16 }}>
                 <div className="pj-section-title">
                   <span className="material-symbols-outlined">person</span>
                   Personal Information
                 </div>
                 <div className="form-stack">
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
                     <div className="form-group">
                       <label className="form-label">First name</label>
                       <input className="form-input" name="fname" value={form.fname} onChange={handle} required />
@@ -246,7 +371,7 @@ export default function Profile() {
                   </div>
                   <div className="form-group">
                     <label className="form-label">About me</label>
-                    <textarea className="form-textarea" name="about" placeholder="Write a short bio…" value={form.about} onChange={handle} style={{ minHeight: 90 }} />
+                    <textarea className="form-textarea" name="about" placeholder="Write a short bio…" value={form.about} onChange={handle} style={{ minHeight:90 }} />
                   </div>
                   {user?.role === "candidate" && (
                     <div className="form-group">
@@ -257,18 +382,18 @@ export default function Profile() {
                 </div>
               </div>
 
-              <div className="card" style={{ marginBottom: 20 }}>
+              <div className="card" style={{ marginBottom:20 }}>
                 <div className="pj-section-title">
                   <span className="material-symbols-outlined">lock</span>
                   Change Password
                 </div>
-                <div style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 16 }}>Leave blank to keep current password</div>
+                <div style={{ fontSize:13, color:"var(--text-secondary)", marginBottom:16 }}>Leave blank to keep current password</div>
                 <div className="form-stack">
                   <div className="form-group">
                     <label className="form-label">Current password</label>
                     <input className="form-input" type="password" name="currentPassword" placeholder="Your current password" value={form.currentPassword} onChange={handle} />
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
                     <div className="form-group">
                       <label className="form-label">New password</label>
                       <input className="form-input" type="password" name="newPassword" placeholder="Min. 6 characters" value={form.newPassword} onChange={handle} />
@@ -285,7 +410,7 @@ export default function Profile() {
                 </div>
               </div>
 
-              <div className="flex gap-12" style={{ justifyContent: "flex-end" }}>
+              <div style={{ display:"flex", justifyContent:"flex-end" }}>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
                   {saving ? <><span className="spinner" /> Saving…</> : "✓ Save Changes"}
                 </button>
@@ -294,9 +419,9 @@ export default function Profile() {
           </div>
         )}
 
-        {/* ════════════════════════════════
-            TAB 2: Company Profile (recruiter)
-            ════════════════════════════════ */}
+        {/* ══════════════════════════════════════
+            TAB 2 — Company Profile (recruiter)
+            ══════════════════════════════════════ */}
         {activeTab === 'company' && isRecruiter && (
           <form onSubmit={saveCompany}>
             {msgCo.text && <div className={`alert alert-${msgCo.type}`} style={{ marginBottom:16 }}>{msgCo.text}</div>}
@@ -321,30 +446,94 @@ export default function Profile() {
                         placeholder="Describe your company's mission, culture, and what makes it a great place to work…"
                         value={companyForm.companyAbout} onChange={handleCo} />
                     </div>
+
+                    {/* ── Company Logo ── */}
                     <div className="form-group">
-                      <label className="form-label">Logo URL</label>
-                      <input className="form-input" name="companyLogo" value={companyForm.companyLogo} onChange={handleCo}
-                        placeholder="https://example.com/logo.png" />
-                      <span style={{ fontSize:11, color:'var(--text-muted)', marginTop:4, display:'block' }}>
-                        Paste a direct URL to your logo (PNG/JPG). Shown in job cards and map pins.
-                      </span>
-                      {companyForm.companyLogo && (
-                        <div style={{ marginTop:10, display:'flex', alignItems:'center', gap:12 }}>
-                          <img src={companyForm.companyLogo} alt="Logo preview"
-                            style={{ width:48, height:48, borderRadius:'var(--radius-sm)', objectFit:'cover', border:'1px solid var(--glass-border)' }}
-                            onError={e => { e.target.style.display='none' }} />
-                          <span style={{ fontSize:12, color:'var(--text-muted)' }}>Logo preview</span>
+                      <label className="form-label">Company Logo</label>
+                      <div className="img-upload-row">
+                        {/* Preview circle */}
+                        <div className="img-upload-preview img-upload-preview--circle">
+                          {logoUrl
+                            ? <img src={logoUrl} alt="Logo" onError={() => setLogoImg(null)} />
+                            : <span className="material-symbols-outlined" style={{ fontSize:22, color:"var(--text-muted)" }}>business</span>
+                          }
                         </div>
-                      )}
+                        <div style={{ flex:1, display:"flex", flexDirection:"column", gap:8 }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => setCropModal({ open:true, type:"logo" })}
+                            disabled={!!uploadingImg}
+                          >
+                            {uploadingImg === "logo"
+                              ? <><span className="spinner" style={{ width:13, height:13 }} /> Uploading…</>
+                              : <><span className="material-symbols-outlined" style={{ fontSize:15 }}>upload</span> Upload logo</>
+                            }
+                          </button>
+                          <div style={{ fontSize:11, color:"var(--text-muted)" }}>
+                            PNG or JPG, square recommended. Shown in job cards &amp; map pins.
+                          </div>
+                          {logoUrl && (
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              style={{ color:"var(--error)", borderColor:"rgba(244,63,94,0.3)" }}
+                              onClick={() => removeImage("logo")}
+                              disabled={!!uploadingImg}
+                            >
+                              {uploadingImg === "logo"
+                                ? <><span className="spinner" style={{ width:12, height:12 }} /> Removing…</>
+                                : <><span className="material-symbols-outlined" style={{ fontSize:13 }}>delete</span> Remove logo</>
+                              }
+                            </button>
+                          )}
+                        </div>
+                      </div>
                     </div>
+
+                    {/* ── Company Banner ── */}
                     <div className="form-group">
-                      <label className="form-label">Banner URL</label>
-                      <input className="form-input" name="companyBanner" value={companyForm.companyBanner} onChange={handleCo}
-                        placeholder="https://example.com/banner.jpg" />
-                      <span style={{ fontSize:11, color:'var(--text-muted)', marginTop:4, display:'block' }}>
-                        Wide image shown at the top of your company profile page (1200×400px recommended)
-                      </span>
+                      <label className="form-label">Company Banner</label>
+                      <div
+                        className="img-upload-banner-preview"
+                        style={bannerUrl ? { backgroundImage:`url(${bannerUrl})` } : {}}
+                      >
+                        {!bannerUrl && (
+                          <span className="material-symbols-outlined" style={{ fontSize:32, color:"var(--text-muted)", opacity:0.4 }}>image</span>
+                        )}
+                        {/* Remove button (top-right when banner exists) */}
+                        {bannerUrl && (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm img-upload-banner-remove"
+                            onClick={() => removeImage("banner")}
+                            disabled={!!uploadingImg}
+                            title="Remove banner"
+                          >
+                            {uploadingImg === "banner"
+                              ? <span className="spinner" style={{ width:12, height:12 }} />
+                              : <><span className="material-symbols-outlined" style={{ fontSize:13 }}>delete</span> Remove</>
+                            }
+                          </button>
+                        )}
+                        {/* Upload button (bottom-right always) */}
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm img-upload-banner-btn"
+                          onClick={() => setCropModal({ open:true, type:"banner" })}
+                          disabled={!!uploadingImg}
+                        >
+                          {uploadingImg === "banner"
+                            ? <><span className="spinner" style={{ width:13, height:13 }} /> Uploading…</>
+                            : <><span className="material-symbols-outlined" style={{ fontSize:15 }}>upload</span> {bannerUrl ? "Change banner" : "Upload banner"}</>
+                          }
+                        </button>
+                      </div>
+                      <div style={{ fontSize:11, color:"var(--text-muted)", marginTop:6 }}>
+                        Wide image shown at the top of your company profile page (1200×400px recommended).
+                      </div>
                     </div>
+
                   </div>
                 </div>
 
@@ -381,14 +570,17 @@ export default function Profile() {
                       <input className="form-input" name="companyWebsite" value={companyForm.companyWebsite} onChange={handleCo}
                         placeholder="https://yourcompany.com" />
                     </div>
-                    <div className="form-group" style={{ gridColumn: '1 / -1', marginTop: 10 }}>
+                    <div className="form-group" style={{ gridColumn:'1 / -1', marginTop:10 }}>
                       <label className="form-label">Map Pin Location</label>
-                      <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
-                        Click anywhere on the map to accurately place your company's location. This will be used for all your job postings.
+                      <div style={{ fontSize:12, color:'var(--text-secondary)', marginBottom:8 }}>
+                        Click anywhere on the map to accurately place your company's location.
                       </div>
-                      <LocationPicker 
+                      <LocationPicker
                         selectedWilaya={companyForm.companyWilaya}
-                        coordinates={{ lat: companyForm.companyLat ? parseFloat(companyForm.companyLat) : null, lng: companyForm.companyLng ? parseFloat(companyForm.companyLng) : null }}
+                        coordinates={{
+                          lat: companyForm.companyLat ? parseFloat(companyForm.companyLat) : null,
+                          lng: companyForm.companyLng ? parseFloat(companyForm.companyLng) : null,
+                        }}
                         setCoordinates={(coords) => setCompanyForm({ ...companyForm, companyLat: coords.lat, companyLng: coords.lng })}
                       />
                     </div>
@@ -396,32 +588,39 @@ export default function Profile() {
                 </div>
               </div>
 
-              {/* Right preview column */}
+              {/* Right — Preview column */}
               <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
-
-                {/* Live preview */}
                 <div className="card" style={{ overflow:'hidden', padding:0 }}>
                   <div style={{ fontSize:12, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', padding:'14px 18px', borderBottom:'1px solid var(--glass-border)', color:'var(--text-muted)' }}>
                     Profile Preview
                   </div>
+
                   {/* Mini banner */}
-                  <div style={{ height:80, background: companyForm.companyBanner ? `url(${companyForm.companyBanner}) center/cover` : 'linear-gradient(135deg, rgba(124,58,237,0.4), rgba(236,72,153,0.2))', position:'relative' }}>
-                    {/* Avatar */}
+                  <div style={{
+                    height:80,
+                    background: bannerUrl
+                      ? `url(${bannerUrl}) center/cover no-repeat`
+                      : 'linear-gradient(135deg, rgba(124,58,237,0.4), rgba(236,72,153,0.2))',
+                    position:'relative',
+                  }}>
+                    {/* Logo avatar overlapping banner */}
                     <div style={{
-                      position:'absolute', bottom:-24, left:16,
-                      width:50, height:50, borderRadius:'50%',
+                      position:'absolute', bottom:-22, left:16,
+                      width:48, height:48, borderRadius:'50%',
                       border:'3px solid var(--bg-base)',
-                      overflow:'hidden', background: companyForm.companyLogo ? 'transparent' : (user?.avatarColor || '#7c3aed'),
-                      display:'grid', placeItems:'center',
-                      fontFamily:'var(--font-headline)', fontWeight:800, fontSize:15, color:'white',
+                      overflow:'hidden',
+                      background: logoUrl ? 'transparent' : (user?.avatarColor || '#7c3aed'),
                     }}>
-                      {companyForm.companyLogo
-                        ? <img src={companyForm.companyLogo} style={{ width:'100%', height:'100%', objectFit:'cover' }} onError={() => {}} />
-                        : (companyForm.company || 'Co').slice(0,2).toUpperCase()
+                      {logoUrl
+                        ? <img src={logoUrl} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block' }} onError={() => setLogoImg(null)} />
+                        : <div style={{ width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'center', fontFamily:'var(--font-headline)', fontWeight:800, fontSize:14, color:'white' }}>
+                            {(companyForm.company || 'Co').slice(0,2).toUpperCase()}
+                          </div>
                       }
                     </div>
                   </div>
-                  <div style={{ padding:'36px 18px 18px' }}>
+
+                  <div style={{ padding:'34px 18px 18px' }}>
                     <div style={{ fontFamily:'var(--font-headline)', fontWeight:700, fontSize:16 }}>{companyForm.company || 'Company Name'}</div>
                     <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:3 }}>{companyForm.companySector || 'Industry'}</div>
                     {companyForm.companyAbout && (
@@ -460,6 +659,30 @@ export default function Profile() {
         )}
 
       </main>
+
+      {/* ── Image Cropper Modals ─────────────────────────────── */}
+      <ImageCropperModal
+        open={cropModal.open && cropModal.type === "avatar"}
+        onClose={() => setCropModal(m => ({ ...m, open:false }))}
+        onCrop={handleCropped}
+        shape="circle"
+        title="Crop your profile photo"
+      />
+      <ImageCropperModal
+        open={cropModal.open && cropModal.type === "logo"}
+        onClose={() => setCropModal(m => ({ ...m, open:false }))}
+        onCrop={handleCropped}
+        shape="circle"
+        title="Crop your company logo"
+      />
+      <ImageCropperModal
+        open={cropModal.open && cropModal.type === "banner"}
+        onClose={() => setCropModal(m => ({ ...m, open:false }))}
+        onCrop={handleCropped}
+        shape="rect"
+        aspectRatio={3}
+        title="Crop your company banner"
+      />
     </div>
   );
 }

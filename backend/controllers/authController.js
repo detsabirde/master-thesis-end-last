@@ -1,4 +1,5 @@
 const fs   = require("fs");
+const path = require("path");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt    = require("jsonwebtoken");
@@ -119,7 +120,7 @@ exports.getCompany = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const {
-      fname, lname, email, currentPassword, newPassword, about, skills, avatarColor, dob,
+      fname, lname, email, currentPassword, newPassword, about, skills, avatarColor, avatarImage, dob,
       // Company profile fields (recruiter only)
       company, companyAbout, companySector, companySize, companyWilaya, companyWebsite,
       companyLogo, companyBanner, companyCoordinates,
@@ -147,11 +148,12 @@ exports.updateProfile = async (req, res) => {
     }
 
     // Core fields
-    if (fname)               user.fname       = fname;
-    if (lname)               user.lname       = lname;
-    if (about !== undefined) user.about       = about;
-    if (dob   !== undefined) user.dob         = dob || null;
-    if (avatarColor)         user.avatarColor  = avatarColor;
+    if (fname)                   user.fname       = fname;
+    if (lname)                   user.lname       = lname;
+    if (about !== undefined)     user.about       = about;
+    if (dob   !== undefined)     user.dob         = dob || null;
+    if (avatarColor)             user.avatarColor  = avatarColor;
+    if (avatarImage !== undefined) user.avatarImage = avatarImage || null;
     if (skills !== undefined) {
       user.skills = Array.isArray(skills)
         ? skills
@@ -175,6 +177,41 @@ exports.updateProfile = async (req, res) => {
 
     res.json({ message: "Profile updated successfully.", user: safeUser(user) });
   } catch (err) {
+    res.status(500).json({ message: "Server error." });
+  }
+};
+
+// POST /api/auth/upload-image?type=avatar|logo|banner
+exports.uploadImage = async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ message: "No file uploaded." });
+
+    const user   = await User.findById(req.user._id);
+    if (!user)   return res.status(404).json({ message: "User not found." });
+
+    const type   = req.query.type || "avatar"; // avatar | logo | banner
+    const folder = type === "logo" ? "logos" : type === "banner" ? "banners" : "avatars";
+    const fileUrl = `/uploads/${folder}/${req.file.filename}`;
+
+    // Delete old file from disk (best-effort)
+    let oldPath = null;
+    if (type === "avatar"  && user.avatarImage)  oldPath = user.avatarImage;
+    if (type === "logo"   && user.companyLogo)   oldPath = user.companyLogo;
+    if (type === "banner" && user.companyBanner) oldPath = user.companyBanner;
+    if (oldPath && oldPath.startsWith("/uploads/")) {
+      const abs = path.join(__dirname, "..", oldPath);
+      if (fs.existsSync(abs)) fs.unlinkSync(abs);
+    }
+
+    // Persist to user record
+    if (type === "avatar")  user.avatarImage   = fileUrl;
+    if (type === "logo")    user.companyLogo   = fileUrl;
+    if (type === "banner")  user.companyBanner = fileUrl;
+    await user.save();
+
+    res.json({ url: fileUrl, user: safeUser(user) });
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ message: "Server error." });
   }
 };

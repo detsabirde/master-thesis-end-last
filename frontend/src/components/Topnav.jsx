@@ -59,8 +59,11 @@ export default function Topnav() {
   const [scrolled, setScrolled] = useState(false)
   const dropRef = useRef(null)
 
-  const avatarBg = user?.avatarColor || '#7c3aed'
+  const avatarBg  = user?.avatarColor || '#7c3aed'
   const initials  = user ? `${user.fname?.[0] || ''}${user.lname?.[0] || ''}`.toUpperCase() : '?'
+  const avatarSrc = user?.avatarImage
+    ? (user.avatarImage.startsWith('http') ? user.avatarImage : `http://localhost:8080${user.avatarImage}`)
+    : null
 
   const handleLogout = () => { logout(); navigate('/'); setMenuOpen(false) }
 
@@ -164,8 +167,11 @@ export default function Topnav() {
               onClick={() => setMenuOpen(o => !o)}
               aria-expanded={menuOpen}
             >
-              <div className="topnav-avatar" style={{ background: avatarBg }}>
-                {initials}
+              <div className="topnav-avatar" style={{ background: avatarSrc ? 'transparent' : avatarBg }}>
+                {avatarSrc
+                  ? <img src={avatarSrc} alt="" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+                  : initials
+                }
               </div>
               <div className="topnav-avatar-info">
                 <span className="topnav-avatar-name">{user?.fname} {user?.lname}</span>
@@ -183,8 +189,11 @@ export default function Topnav() {
 
             <div className={`topnav-dropdown${menuOpen ? ' topnav-dropdown--open' : ''}`}>
               <div className="topnav-dropdown-header">
-                <div className="topnav-avatar topnav-avatar--lg" style={{ background: avatarBg }}>
-                  {initials}
+                <div className="topnav-avatar topnav-avatar--lg" style={{ background: avatarSrc ? 'transparent' : avatarBg }}>
+                  {avatarSrc
+                    ? <img src={avatarSrc} alt="" style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', display:'block' }} />
+                    : initials
+                  }
                 </div>
                 <div>
                   <div className="topnav-dd-name">{user?.fname} {user?.lname}</div>

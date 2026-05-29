@@ -1,15 +1,18 @@
 const express = require("express");
-const router = express.Router();
-const { register, login, getMe, updateProfile, getCompany } = require("../controllers/authController");
-const { auth } = require("../middlewares/auth");
-const uploadAvatarMiddleware = require("../middlewares/uploadAvatar");
+const router  = express.Router();
+const {
+  register, login, getMe, updateProfile, getCompany, uploadImage,
+} = require("../controllers/authController");
+const { auth }     = require("../middlewares/auth");
+const uploadImageMiddleware = require("../middlewares/uploadImage");
 
 router.post("/register",           register);
 router.post("/login",              login);
-router.get("/me",           auth,  getMe);
-router.put("/profile",      auth,  updateProfile);
-router.get("/company/:id",  auth,  getCompany);   // Public company profile
-// router.post("/avatar",   auth, uploadAvatarMiddleware.single("avatar"), uploadAvatar);
+router.get( "/me",          auth,  getMe);
+router.put( "/profile",     auth,  updateProfile);
+router.get( "/company/:id", auth,  getCompany);   // Public company profile
+
+// Image uploads — ?type=avatar|logo|banner
+router.post("/upload-image", auth, uploadImageMiddleware.single("image"), uploadImage);
 
 module.exports = router;
-
