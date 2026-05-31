@@ -4,16 +4,16 @@ import api from '../../api/axios'
 import { useAuth } from '../../context/AuthContext'
 
 const COURSE_DB = {
-  "react":        [{ title:"React - The Complete Guide 2024",   platform:"udemy",        url:"https://www.udemy.com/course/react-the-complete-guide-incl-redux/",                       desc:"Hooks, Redux, React Router, Next.js — the most complete React course" },
+  "react":        [{ title:"React - The Complete Guide 2024",   platform:"udemy",        url:"https://www.udemy.com/course/react-the-complete-guide-incl-redux/",                       desc:"Hooks, Redux, React Router, Next.js the most complete React course" },
                    { title:"Full Stack Open",                   platform:"freecodecamp",  url:"https://fullstackopen.com",                                                               desc:"Free university-level React+Node.js course by University of Helsinki" }],
   "node.js":      [{ title:"The Complete Node.js Developer",    platform:"udemy",        url:"https://www.udemy.com/course/the-complete-nodejs-developer-course-2/",                    desc:"REST APIs, authentication, MongoDB, real-time with Socket.io" },
                    { title:"Node.js Crash Course",              platform:"youtube",      url:"https://www.youtube.com/watch?v=fBNz5xF-Kx4",                                           desc:"Free 1.5hr crash course by Traversy Media" }],
   "python":       [{ title:"Python Bootcamp 2024",              platform:"udemy",        url:"https://www.udemy.com/course/complete-python-bootcamp/",                                  desc:"From basics to advanced Python in one course" },
                    { title:"Python for Everybody",              platform:"coursera",     url:"https://www.coursera.org/specializations/python",                                         desc:"University of Michigan specialization, free audit available" }],
-  "machine learning": [{ title:"Machine Learning Specialization", platform:"coursera",  url:"https://www.coursera.org/specializations/machine-learning-introduction",                  desc:"Andrew Ng's legendary ML course — industry standard" },
-                        { title:"Fast.ai Practical Deep Learning", platform:"youtube",   url:"https://course.fast.ai",                                                                  desc:"Free top-down approach to deep learning — very practical" }],
+  "machine learning": [{ title:"Machine Learning Specialization", platform:"coursera",  url:"https://www.coursera.org/specializations/machine-learning-introduction",                  desc:"Andrew Ng's legendary ML course industry standard" },
+                        { title:"Fast.ai Practical Deep Learning", platform:"youtube",   url:"https://course.fast.ai",                                                                  desc:"Free top-down approach to deep learning very practical" }],
   "docker":       [{ title:"Docker & Kubernetes: The Practical Guide", platform:"udemy", url:"https://www.udemy.com/course/docker-kubernetes-the-practical-guide/",                    desc:"Complete container orchestration course" }],
-  "mongodb":      [{ title:"MongoDB University (Free)",         platform:"freecodecamp", url:"https://learn.mongodb.com",                                                               desc:"Official MongoDB courses — completely free, with certificates" }],
+  "mongodb":      [{ title:"MongoDB University (Free)",         platform:"freecodecamp", url:"https://learn.mongodb.com",                                                               desc:"Official MongoDB courses completely free, with certificates" }],
   "typescript":   [{ title:"Understanding TypeScript",          platform:"udemy",        url:"https://www.udemy.com/course/understanding-typescript/",                                  desc:"From basics to advanced TypeScript patterns" }],
   "sql":          [{ title:"SQL for Data Science",              platform:"coursera",     url:"https://www.coursera.org/learn/sql-for-data-science",                                    desc:"Free audit, practical SQL for analysts" },
                    { title:"SQLBolt Interactive Tutorial",      platform:"freecodecamp", url:"https://sqlbolt.com",                                                                     desc:"Free interactive SQL lessons in the browser" }],
@@ -31,7 +31,7 @@ const COURSE_DB = {
   "kotlin":       [{ title:"Android Development with Kotlin",  platform:"udemy",         url:"https://www.udemy.com/course/the-complete-android-kotlin-developer-course/",             desc:"Build Android apps with Kotlin from scratch" }],
   "data science": [{ title:"Data Science Specialization",      platform:"coursera",      url:"https://www.coursera.org/specializations/jhu-data-science",                              desc:"Johns Hopkins 10-course specialization" }],
   "nlp":          [{ title:"Natural Language Processing Specialization", platform:"coursera", url:"https://www.coursera.org/specializations/natural-language-processing",               desc:"DeepLearning.AI NLP specialization by Andrew Ng" }],
-  "default":      [{ title:"CS50: Introduction to Computer Science", platform:"mit",    url:"https://cs50.harvard.edu/x",                                                              desc:"Harvard's legendary free intro to programming — best starting point" },
+  "default":      [{ title:"CS50: Introduction to Computer Science", platform:"mit",    url:"https://cs50.harvard.edu/x",                                                              desc:"Harvard's legendary free intro to programming best starting point" },
                    { title:"The Odin Project",                 platform:"freecodecamp",  url:"https://www.theodinproject.com",                                                          desc:"Free full-stack web development curriculum" },
                    { title:"freeCodeCamp",                     platform:"freecodecamp",  url:"https://www.freecodecamp.org",                                                            desc:"Free certifications in web dev, data science, and more" }],
 }
@@ -59,8 +59,20 @@ export default function Courses() {
   const [gettingAI, setGettingAI]         = useState(false)
 
   useEffect(() => {
-    const c = getCourses(user?.skills || [])
-    setCourses(c)
+    // Skill-based courses from built-in DB
+    const skillCourses = getCourses(user?.skills || [])
+    
+    // Admin-added custom courses from localStorage
+    let adminCourses = []
+    try {
+      const raw = localStorage.getItem('admin_custom_courses')
+      if (raw) adminCourses = JSON.parse(raw)
+    } catch {}
+
+    // Featured admin courses first, then skill-based
+    const featured = adminCourses.filter(c => c.featured)
+    const regular  = adminCourses.filter(c => !c.featured)
+    setCourses([...featured, ...skillCourses, ...regular])
   }, [user])
 
   const getAISuggestions = async () => {

@@ -11,8 +11,8 @@ dirs.forEach(d => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     // Use query param or field name to decide sub-folder
-    const type = req.query.type || "avatars"; // avatars | logos | banners
-    const folder = ["avatars","logos","banners"].includes(type) ? type : "avatars";
+    const type = req.query.type || "avatar"; // avatar | logo | banner
+    const folder = type === "logo" ? "logos" : type === "banner" ? "banners" : "avatars";
     cb(null, path.join(__dirname, "../uploads", folder));
   },
   filename: (req, file, cb) => {

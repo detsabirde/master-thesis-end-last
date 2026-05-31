@@ -43,6 +43,7 @@ const adminLinks = [
   { to: '/admin',         icon: 'admin_panel_settings', label: 'Overview' },
   { to: '/admin/users',   icon: 'group',                label: 'Users' },
   { to: '/admin/approve', icon: 'verified',             label: 'Approvals' },
+  { to: '/admin/courses', icon: 'school',               label: 'Courses' },
 ]
 
 const cvGroupPaths = ['/upload-cv', '/cv-builder', '/cv-analysis']
@@ -104,11 +105,9 @@ export default function Topnav() {
         <div className="topnav-inner">
 
           {/* Logo */}
-          <NavLink to="/" className="topnav-logo">
-            <span className="topnav-logo-icon">
-              <span className="material-symbols-outlined">psychology</span>
-            </span>
-            <span className="topnav-logo-text">Talent<span>AI</span></span>
+          <NavLink to="/" className="topnav-logo" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <img src="/logo.svg" alt="Tawdify Logo" style={{ width: 28, height: 28 }} />
+            <span className="topnav-logo-text">Tawdify</span>
             {user?.role === 'admin' && <span className="topnav-admin-badge">ADMIN</span>}
           </NavLink>
 
@@ -151,6 +150,7 @@ export default function Topnav() {
                 <NavLink
                   key={to}
                   to={to}
+                  end={to === '/admin'}
                   className={({ isActive }) => `topnav-link${isActive ? ' topnav-link--active' : ''}`}
                 >
                   <span className="material-symbols-outlined topnav-link-icon">{icon}</span>
@@ -228,8 +228,9 @@ export default function Topnav() {
 
       {/* Mobile drawer */}
       <div className={`mobile-drawer${mobileOpen ? ' mobile-drawer--open' : ''}`}>
-        <div className="mobile-drawer-header">
-          <span className="topnav-logo-text">Talent<span>AI</span></span>
+        <div className="mobile-drawer-header" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <img src="/logo.svg" alt="Tawdify Logo" style={{ width: 28, height: 28 }} />
+          <span className="topnav-logo-text">Tawdify</span>
         </div>
         <nav className="mobile-drawer-nav">
           {mobileLinks.map(({ to, icon, label }) => (

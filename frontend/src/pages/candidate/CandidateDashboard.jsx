@@ -83,7 +83,7 @@ export default function CandidateDashboard() {
           <>
             <div className="flex-between" style={{ marginBottom:14 }}>
               <div className="label-upper">Recent Applications</div>
-              <button className="btn btn-ghost btn-sm" onClick={()=>navigate('/applications')}>View all →</button>
+              <button className="btn btn-ghost btn-sm" onClick={()=>navigate('/applications')}>View all</button>
             </div>
             <div className="table-wrap">
               <table>
@@ -91,7 +91,7 @@ export default function CandidateDashboard() {
                 <tbody>
                   {recent.map(a => (
                     <tr key={a._id}>
-                      <td style={{ fontWeight:600,color:'var(--text-primary)' }}>{a.job?.title||'—'}</td>
+                      <td style={{ fontWeight:600,color:'var(--text-primary)' }}>{a.job?.title||''}</td>
                       <td style={{ fontSize:12,color:'var(--text-muted)' }}>{new Date(a.createdAt).toLocaleDateString()}</td>
                       <td><span className={`badge ${statusBadge(a.status)}`}>{a.status}</span></td>
                     </tr>

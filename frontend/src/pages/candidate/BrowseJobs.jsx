@@ -3,6 +3,12 @@ import { Link } from 'react-router-dom'
 import Topnav from '../../components/Topnav'
 import api from '../../api/axios'
 
+const resolveUrl = (src) => {
+  if (!src) return null
+  if (src.startsWith('http')) return src
+  return `http://localhost:8080${src}`
+}
+
 const CONTRACT_COLORS = {
   CDI:'#10b981', CDD:'#f59e0b', Freelance:'#8b5cf6',
   Internship:'#3b82f6', 'Part-time':'#ec4899',
@@ -80,7 +86,7 @@ export default function BrowseJobs() {
         <div className="flex-between" style={{ marginBottom:24 }}>
           <div className="page-header" style={{ marginBottom:0 }}>
             <h1>Browse Jobs</h1>
-            <p>Find opportunities that match your profile — {jobs.length} positions available</p>
+            <p>Find opportunities that match your profile {jobs.length} positions available</p>
           </div>
           <Link to="/jobs/map" className="btn btn-ghost btn-sm">
             <span className="material-symbols-outlined" style={{ fontSize:16 }}>map</span>
@@ -151,20 +157,27 @@ export default function BrowseJobs() {
                   {/* Header */}
                   <div style={{ display:'flex', alignItems:'flex-start', gap:14 }}>
                     {/* Company logo */}
-                    <div className="browse-job-logo">
-                      {job.createdBy?.companyLogo
-                        ? <img src={job.createdBy.companyLogo} alt="" />
-                        : <span style={{ background: job.createdBy?.avatarColor || '#7c3aed' }}>
-                            {(job.createdBy?.company || 'Co').slice(0, 2).toUpperCase()}
-                          </span>
-                      }
+                    <div className="browse-job-logo" style={{ position: 'relative', background: job.createdBy?.avatarColor || '#7c3aed' }}>
+                      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800, fontSize: 14 }}>
+                        {(job.createdBy?.company || 'Co').slice(0, 2).toUpperCase()}
+                      </span>
+                      {job.createdBy?.companyLogo && (
+                        <img src={resolveUrl(job.createdBy.companyLogo)} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
+                      )}
                     </div>
                     <div style={{ flex:1, minWidth:0 }}>
                       <div className="job-card-title">{job.title}</div>
                       {job.createdBy && (
-                        <Link to={`/company/${job.createdBy._id}`} className="browse-job-company-link">
-                          {job.createdBy.company || `${job.createdBy.fname} ${job.createdBy.lname}`}
-                        </Link>
+                        <div style={{ display:'flex', alignItems:'center', gap:4, marginTop:3 }}>
+                          <Link to={`/company/${job.createdBy._id}`} className="browse-job-company-link" style={{ margin:0 }}>
+                            {job.createdBy.company || `${job.createdBy.fname} ${job.createdBy.lname}`}
+                          </Link>
+                          {job.createdBy.isApproved && (
+                            <span className="verified-badge" title="Verified Company">
+                              <span className="material-symbols-outlined">check</span>
+                            </span>
+                          )}
+                        </div>
                       )}
                     </div>
                     <button className="btn btn-ghost btn-sm" style={{ padding:'4px 8px', flexShrink:0 }}

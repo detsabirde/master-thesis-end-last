@@ -43,13 +43,14 @@ const JobSchema = new mongoose.Schema(
     deadline: { type: Date, default: null },
     views:    { type: Number, default: 0 },
 
-    // ── Admin Approval ───────────────────────────────────
+    // ── Admin Approval & Availability ──────────────────────
     status: {
       type: String,
       enum: ["pending", "approved", "rejected"],
       default: "pending",
     },
     rejectionReason: { type: String, default: "" },
+    isOpen: { type: Boolean, default: true },
   },
   { timestamps: true }
 );

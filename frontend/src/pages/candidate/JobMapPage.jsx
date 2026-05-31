@@ -4,6 +4,12 @@ import JobMap from '../../components/JobMap'
 import api from '../../api/axios'
 import { Link } from 'react-router-dom'
 
+const resolveUrl = (src) => {
+  if (!src) return null
+  if (src.startsWith('http')) return src
+  return `http://localhost:8080${src}`
+}
+
 const WILAYAS = [
   'Adrar','Chlef','Laghouat','Oum El Bouaghi','Batna','Béjaïa','Biskra','Béchar',
   'Blida','Bouira','Tamanrasset','Tébessa','Tlemcen','Tiaret','Tizi Ouzou','Alger',
@@ -149,18 +155,18 @@ export default function JobMapPage() {
                     tabIndex={0}
                   >
                     {/* Company avatar */}
-                    <div className="map-job-card-avatar">
-                      {job.createdBy?.companyLogo
-                        ? <img src={job.createdBy.companyLogo} alt="" />
-                        : <span style={{ background: job.createdBy?.avatarColor || '#7c3aed' }}>
-                            {(job.createdBy?.company || 'Co').slice(0, 2).toUpperCase()}
-                          </span>
-                      }
+                    <div className="map-job-card-avatar" style={{ position: 'relative', background: job.createdBy?.avatarColor || '#7c3aed' }}>
+                      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800, fontSize: 14 }}>
+                        {(job.createdBy?.company || 'Co').slice(0, 2).toUpperCase()}
+                      </span>
+                      {job.createdBy?.companyLogo && (
+                        <img src={resolveUrl(job.createdBy.companyLogo)} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
+                      )}
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div className="map-job-card-title">{job.title}</div>
-                      <div className="map-job-card-company">{job.createdBy?.company || '—'}</div>
+                      <div className="map-job-card-company">{job.createdBy?.company || ''}</div>
                       <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
                         <span className="map-job-chip" style={{ color: contractColor, background: contractColor + '18', borderColor: contractColor + '40' }}>
                           {job.contractType}

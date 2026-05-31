@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════
-   TALENTAI — DESIGN SYSTEM v4.0
-   "Arctic Glass" — Light Mode · Electric Blue · Glassmorphism
+   TAWDIFY DESIGN SYSTEM v4.0
+   "Arctic Glass" Light Mode · Electric Blue · Glassmorphism
    Inspired by logoipsum.com visual identity
    ═══════════════════════════════════════════════════════ */
 
@@ -90,18 +90,12 @@ html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--font-body);
-  background: var(--bg-base);
+  background: #ffffff;
   color: var(--text-primary);
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
-  background: var(--gradient-bg);
-  background-image:
-    var(--grid-pattern),
-    var(--gradient-bg);
-  background-size: 28px 28px, 100% 100%;
-  background-attachment: fixed;
 }
 
 h1, h2, h3, h4, h5 {
@@ -130,7 +124,7 @@ a { color: inherit; text-decoration: none; }
 ::selection { background: rgba(0,102,255,0.15); color: var(--accent-dim); }
 
 /* ═══════════════════════════════════════════════════════
-   TOPNAV — Light Glass
+   TOPNAV Light Glass
    ═══════════════════════════════════════════════════════ */
 
 .topnav {
@@ -225,7 +219,6 @@ a { color: inherit; text-decoration: none; }
   align-items: center;
   gap: 1px;
   flex: 1;
-  overflow: hidden;
 }
 
 .topnav-link {
@@ -1045,29 +1038,41 @@ tbody td {
 .auth-footer a { color: var(--accent-text); font-weight: 600; }
 .auth-footer a:hover { color: var(--accent-bright); }
 
-.role-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-.role-option {
-  padding: 16px 14px;
-  border-radius: var(--radius-sm);
+.segmented-control {
+  display: flex;
   background: var(--glass-02);
   border: 1px solid var(--glass-border);
-  cursor: pointer;
+  border-radius: var(--radius-full);
+  padding: 4px;
+  position: relative;
+  backdrop-filter: blur(8px);
+}
+
+.segment-btn {
+  flex: 1;
   text-align: center;
-  transition: all 0.18s;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  z-index: 1;
+  background: transparent;
+  border: none;
+  font-family: var(--font-body);
 }
 
-.role-option:hover { background: var(--glass-03); border-color: rgba(124,58,237,0.25); }
-
-.role-option.selected {
-  border-color: var(--accent);
-  background: var(--accent-subtle);
-  box-shadow: var(--shadow-glow-sm);
+.segment-btn:hover:not(.active) {
+  color: var(--text-primary);
 }
 
-.role-option .role-icon  { font-size: 24px; margin-bottom: 8px; }
-.role-option .role-name  { font-size: 13px; font-weight: 700; color: var(--text-primary); }
-.role-option .role-desc  { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.segment-btn.active {
+  color: var(--text-primary);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.02);
+}
 
 /* ═══════════════════════════════════════════════════════
    LANDING PAGE
@@ -1082,11 +1087,11 @@ tbody td {
   padding: 16px 60px;
   position: sticky;
   top: 0;
-  background: rgba(9, 8, 15, 0.60);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
   z-index: 100;
-  border-bottom: 1px solid var(--glass-border);
+  border-bottom: 1px solid rgba(0, 102, 255, 0.08);
 }
 
 .landing-nav-logo {
@@ -1158,13 +1163,13 @@ tbody td {
 }
 
 .modal {
-  background: rgba(15, 13, 26, 0.90);
+  background: rgba(255, 255, 255, 0.95);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
   padding: 32px;
   width: 100%;
   max-width: 500px;
-  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.05);
+  box-shadow: var(--shadow-lg);
   backdrop-filter: blur(32px);
   animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1343,22 +1348,22 @@ tbody td {
    ═══════════════════════════════════════════════════════ */
 
 .feature-hero {
-  background: var(--glass-02);
-  border: 1px solid var(--glass-border-hi);
+  background: var(--gradient-brand);
+  border: 1px solid rgba(0,102,255,0.3);
   border-radius: var(--radius-lg);
   padding: 32px;
-  color: var(--text-primary);
+  color: white;
   margin-bottom: 28px;
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow), 0 0 40px rgba(0,102,255,0.2);
 }
 
 .feature-hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--gradient-subtle);
+  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 60%);
   pointer-events: none;
 }
 
@@ -1368,7 +1373,7 @@ tbody td {
   right: -80px; top: -80px;
   width: 280px; height: 280px;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -1496,7 +1501,7 @@ tbody td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   NAV DROPDOWN — Grouped hover mega-menu
+   NAV DROPDOWN Grouped hover mega-menu
    ═══════════════════════════════════════════════════════ */
 
 .nav-group {
@@ -1531,13 +1536,14 @@ tbody td {
   top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%) translateY(-8px) scale(0.96);
-  min-width: 260px;
-  background: rgba(15, 13, 26, 0.95);
+  min-width: 280px;
+  background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border);
-  overflow: hidden;
+  border: 1px solid rgba(0, 102, 255, 0.10);
+  box-shadow: 0 8px 32px rgba(0,102,255,0.12), 0 2px 8px rgba(0,0,0,0.08);
+  padding: 8px;
   opacity: 0;
   pointer-events: none;
   transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1550,7 +1556,7 @@ tbody td {
   pointer-events: all;
 }
 
-.nav-dropdown-inner { padding: 8px; }
+.nav-dropdown-inner { display: flex; flex-direction: column; gap: 2px; }
 
 .nav-dropdown-item {
   display: flex;
@@ -1559,35 +1565,36 @@ tbody td {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
   text-decoration: none;
-  transition: background 0.15s ease;
+  transition: all 0.15s ease;
   cursor: pointer;
+  color: var(--text-secondary);
 }
-.nav-dropdown-item:hover { background: var(--glass-03); }
-.nav-dropdown-item--active { background: var(--accent-subtle); }
+.nav-dropdown-item:hover { background: var(--accent-subtle); color: var(--accent-text); }
+.nav-dropdown-item--active { background: var(--accent-subtle); color: var(--accent-text); }
 
 .nav-dropdown-item-icon {
   width: 34px; height: 34px;
   border-radius: var(--radius-sm);
-  background: var(--glass-03);
+  background: var(--glass-02);
+  border: 1px solid var(--glass-border);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: background 0.15s;
+  transition: all 0.15s;
 }
+.nav-dropdown-item:hover .nav-dropdown-item-icon,
 .nav-dropdown-item--active .nav-dropdown-item-icon {
-  background: var(--accent-subtle);
+  background: rgba(0,102,255,0.12);
+  border-color: rgba(0,102,255,0.3);
 }
 .nav-dropdown-item-icon .material-symbols-outlined {
   font-size: 18px;
-  color: var(--text-secondary);
-}
-.nav-dropdown-item--active .nav-dropdown-item-icon .material-symbols-outlined {
   color: var(--accent-text);
 }
 .nav-dropdown-item-label {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--text-primary);
+  color: inherit;
   line-height: 1.2;
 }
 .nav-dropdown-item-desc {
@@ -1597,16 +1604,16 @@ tbody td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   MAP — JobMap, JobMapPage, JobLocationCard
+   MAP JobMap, JobMapPage, JobLocationCard
    ═══════════════════════════════════════════════════════ */
 
-/* Leaflet dark override */
+/* Leaflet light theme override */
 .leaflet-container {
-  background: #0f0d1a !important;
+  background: #e5e3df !important;
   font-family: var(--font-body) !important;
 }
 .leaflet-control-attribution {
-  background: rgba(9,8,15,0.7) !important;
+  background: rgba(255,255,255,0.85) !important;
   color: var(--text-muted) !important;
   font-size: 9px !important;
 }
@@ -1642,7 +1649,7 @@ tbody td {
 .map-popup-wrapper .leaflet-popup-content-wrapper { border-radius: var(--radius-lg) !important; }
 
 .map-popup {
-  background: rgba(15,13,26,0.95);
+  background: rgba(255,255,255,0.97);
   backdrop-filter: blur(24px);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
@@ -1658,14 +1665,13 @@ tbody td {
 }
 .map-popup-logo {
   width: 36px; height: 36px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid var(--glass-border);
 }
 .map-popup-logo-fallback {
   width: 36px; height: 36px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   display: grid;
   place-items: center;
   font-size: 11px;
@@ -1731,7 +1737,7 @@ tbody td {
   align-items: center;
   gap: 10px;
   padding: 12px 24px;
-  background: rgba(9,8,15,0.85);
+  background: rgba(255,255,255,0.92);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--glass-border);
   z-index: 10;
@@ -1751,7 +1757,7 @@ tbody td {
 .map-job-list {
   overflow-y: auto;
   border-right: 1px solid var(--glass-border);
-  background: rgba(9,8,15,0.6);
+  background: rgba(255,255,255,0.90);
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -1773,14 +1779,14 @@ tbody td {
   cursor: pointer;
   transition: background 0.15s ease;
 }
-.map-job-card:hover { background: var(--glass-02); }
+.map-job-card:hover { background: var(--glass-02); border: 1px solid var(--glass-border); }
 .map-job-card--selected {
   background: var(--accent-subtle) !important;
   border-left: 3px solid var(--accent);
 }
 .map-job-card-avatar {
   width: 42px; height: 42px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1856,7 +1862,7 @@ tbody td {
   border-radius: 50%;
   border: 4px solid var(--bg-base);
   overflow: hidden;
-  box-shadow: var(--shadow-lg), 0 0 0 1px var(--glass-border);
+  box-shadow: var(--shadow-lg);
   z-index: 2;
   background: var(--bg-raised);
 }
@@ -1953,10 +1959,9 @@ tbody td {
 
 .jd-company-logo {
   width: 60px; height: 60px;
-  border-radius: var(--radius);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1px solid var(--glass-border);
 }
 .jd-company-logo img { width:100%; height:100%; object-fit:cover; }
 .jd-company-logo span {
@@ -2003,7 +2008,7 @@ tbody td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   BROWSE JOBS — Enhanced filter bar & company links
+   BROWSE JOBS Enhanced filter bar & company links
    ═══════════════════════════════════════════════════════ */
 
 .browse-filter-bar {
@@ -2021,10 +2026,9 @@ tbody td {
 
 .browse-job-logo {
   width: 44px; height: 44px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
-  border: 1px solid var(--glass-border);
 }
 .browse-job-logo img { width:100%; height:100%; object-fit:cover; }
 .browse-job-logo span {
@@ -2048,7 +2052,7 @@ tbody td {
 .browse-job-company-link:hover { text-decoration: underline; }
 
 /* ═══════════════════════════════════════════════════════
-   POST JOB — Section cards
+   POST JOB Section cards
    ═══════════════════════════════════════════════════════ */
 
 .pj-section-title {
@@ -2069,7 +2073,7 @@ tbody td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   ADMIN APPROVALS — Dual tab system
+   ADMIN APPROVALS Dual tab system
    ═══════════════════════════════════════════════════════ */
 
 .approval-tab-nav {
@@ -2131,7 +2135,7 @@ tbody td {
 }
 .approval-card-avatar {
   width: 46px; height: 46px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   display: grid;
   place-items: center;
   font-size: 15px;
@@ -2153,7 +2157,7 @@ tbody td {
 .admin-stat-card.success .stat-value { color: var(--success); }
 
 /* ═══════════════════════════════════════════════════════
-   RECRUITER — Job status badges in My Jobs
+   RECRUITER Job status badges in My Jobs
    ═══════════════════════════════════════════════════════ */
 
 .job-status-pending  { background: var(--warning-bg);  color: var(--warning); border: 1px solid rgba(245,158,11,0.25); padding: 3px 12px; border-radius: var(--radius-full); font-size: 11px; font-weight:600; }
@@ -2161,7 +2165,7 @@ tbody td {
 .job-status-rejected { background: var(--error-bg);    color: var(--error);   border: 1px solid rgba(244,63,94,0.25);  padding: 3px 12px; border-radius: var(--radius-full); font-size: 11px; font-weight:600; }
 
 /* ═══════════════════════════════════════════════════════
-   NAV DROPDOWN — hover mega-menu
+   NAV DROPDOWN hover mega-menu
    ═══════════════════════════════════════════════════════ */
 
 .nav-group { position: relative; }
@@ -2182,12 +2186,12 @@ tbody td {
   left: 50%;
   transform: translateX(-50%) translateY(-8px) scale(0.96);
   min-width: 260px;
-  background: rgba(12, 10, 22, 0.92);
+  background: rgba(255, 255, 255, 0.97);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(124,58,237,0.08);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(0,102,255,0.08);
   padding: 8px;
   opacity: 0;
   pointer-events: none;
@@ -2214,7 +2218,7 @@ tbody td {
   transition: all 0.15s ease;
 }
 
-.nav-dropdown-item:hover { background: var(--glass-02); color: var(--text-primary); }
+.nav-dropdown-item:hover { background: var(--accent-subtle); color: var(--accent-text); }
 
 .nav-dropdown-item--active {
   background: var(--accent-subtle);
@@ -2234,9 +2238,8 @@ tbody td {
 
 .nav-dropdown-item:hover .nav-dropdown-item-icon,
 .nav-dropdown-item--active .nav-dropdown-item-icon {
-  background: var(--accent-subtle);
-  border-color: rgba(124,58,237,0.3);
-  box-shadow: var(--shadow-glow-sm);
+  background: rgba(0,102,255,0.10);
+  border-color: rgba(0,102,255,0.3);
 }
 
 .nav-dropdown-item-icon .material-symbols-outlined { font-size: 18px; color: var(--accent-text); }
@@ -2245,14 +2248,13 @@ tbody td {
 .nav-dropdown-item-desc  { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
 
 /* ═══════════════════════════════════════════════════════
-   JOB DETAIL PAGE — jd-* classes
+   JOB DETAIL PAGE jd-* classes
    ═══════════════════════════════════════════════════════ */
 
 /* Company logo chip in header */
 .jd-company-logo {
   width: 60px; height: 60px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--glass-border);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   display: grid;
@@ -2311,13 +2313,13 @@ tbody td {
 
 .jd-company-meta-row:last-child { border-bottom: none; }
 
-/* Leaflet dark overlay */
+/* Leaflet light tile override */
 .leaflet-container {
-  background: var(--bg-base) !important;
+  background: #e5e3df !important;
 }
 
 /* ═══════════════════════════════════════════════════════
-   COMPANY PROFILE PAGE — company-* classes
+   COMPANY PROFILE PAGE company-* classes
    ═══════════════════════════════════════════════════════ */
 
 .company-banner {
@@ -2345,10 +2347,10 @@ tbody td {
   bottom: -40px;
   left: 48px;
   width: 88px; height: 88px;
-  border-radius: var(--radius-lg);
+  border-radius: 50%;
   border: 3px solid var(--bg-base);
   overflow: hidden;
-  box-shadow: var(--shadow-lg), var(--shadow-glow-sm);
+  box-shadow: var(--shadow-lg);
   background: var(--bg-raised);
 }
 
@@ -2451,7 +2453,7 @@ tbody td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   JOB MAP PAGE — map-* classes
+   JOB MAP PAGE map-* classes
    ═══════════════════════════════════════════════════════ */
 
 /* Filter bar across the top */
@@ -2460,7 +2462,7 @@ tbody td {
   align-items: center;
   gap: 10px;
   padding: 10px 20px;
-  background: rgba(9, 8, 15, 0.85);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--glass-border);
   flex-shrink: 0;
@@ -2485,7 +2487,7 @@ tbody td {
 /* Scrollable job list panel */
 .map-job-list {
   overflow-y: auto;
-  background: rgba(9, 8, 15, 0.75);
+  background: rgba(255, 255, 255, 0.90);
   backdrop-filter: blur(16px);
   border-right: 1px solid var(--glass-border);
   display: flex;
@@ -2531,7 +2533,7 @@ tbody td {
 
 .map-job-card-avatar {
   width: 40px; height: 40px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   display: grid;
@@ -2572,7 +2574,7 @@ tbody td {
 
 /* Leaflet map custom marker popup dark style */
 .leaflet-popup-content-wrapper {
-  background: rgba(12, 10, 22, 0.95) !important;
+  background: rgba(255,255,255,0.97) !important;
   color: var(--text-primary) !important;
   border: 1px solid var(--glass-border) !important;
   border-radius: var(--radius) !important;
@@ -2580,7 +2582,7 @@ tbody td {
   backdrop-filter: blur(20px) !important;
 }
 
-.leaflet-popup-tip { background: rgba(12, 10, 22, 0.95) !important; }
+.leaflet-popup-tip { background: rgba(255,255,255,0.97) !important; }
 
 .leaflet-popup-content {
   color: var(--text-primary) !important;
@@ -2589,7 +2591,7 @@ tbody td {
 }
 
 /* ═══════════════════════════════════════════════════════
-   PROFILE PAGE — extended fields (dark mode fixes)
+   PROFILE PAGE extended fields (dark mode fixes)
    ═══════════════════════════════════════════════════════ */
 
 .profile-section-title {
@@ -2631,7 +2633,7 @@ tbody td {
 .banner-upload-area:hover .banner-upload-overlay { opacity: 1; }
 
 /* ═══════════════════════════════════════════════════════
-   MISC — dark-mode global fixes
+   MISC dark-mode global fixes
    ═══════════════════════════════════════════════════════ */
 
 /* Ensure inputs on dark backgrounds are readable */
@@ -2914,7 +2916,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 /* Banner preview */
 .img-upload-banner-preview {
   width: 100%;
-  height: 120px;
+  height: 160px;
   border-radius: var(--radius-sm);
   border: 1px dashed var(--glass-border);
   background: linear-gradient(135deg, rgba(0,102,255,0.08), rgba(0,180,216,0.05));
@@ -2951,3 +2953,68 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: var(--error) !important;
   backdrop-filter: blur(8px);
 }
+
+/* ═══════════════════════════════════════════════════════
+   VERIFIED BADGE Twitter/X style star-seal
+   ═══════════════════════════════════════════════════════ */
+
+.verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: #3b9de9;
+  flex-shrink: 0;
+  vertical-align: middle;
+  margin-left: 3px;
+  position: relative;
+  /* 12-point star seal shape */
+  clip-path: polygon(
+    50% 0%, 61% 5%, 73% 3%, 80% 13%, 92% 17%,
+    93% 29%, 100% 39%, 94% 50%, 100% 61%, 93% 71%,
+    92% 83%, 80% 87%, 73% 97%, 61% 95%, 50% 100%,
+    39% 95%, 27% 97%, 20% 87%, 8% 83%, 7% 71%,
+    0% 61%, 6% 50%, 0% 39%, 7% 29%, 8% 17%,
+    20% 13%, 27% 3%, 39% 5%
+  );
+}
+
+.verified-badge .material-symbols-outlined {
+  font-size: 11px;
+  color: white;
+  font-variation-settings: 'FILL' 1, 'wght' 700, 'GRAD' 0, 'opsz' 20;
+  line-height: 1;
+}
+
+.verified-badge--lg {
+  width: 22px;
+  height: 22px;
+}
+
+.verified-badge--lg .material-symbols-outlined {
+  font-size: 13px;
+}
+
+/* ═══════════════════════════════════════════════════════
+   ADMIN COURSES MANAGEMENT
+   ═══════════════════════════════════════════════════════ */
+
+.admin-course-card {
+  background: var(--glass-02);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  transition: all 0.22s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-course-card:hover {
+  background: var(--glass-03);
+  border-color: var(--glass-border-hi);
+  box-shadow: var(--shadow-glow-sm);
+}
+

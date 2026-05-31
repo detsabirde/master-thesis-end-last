@@ -21,7 +21,7 @@ app.use("/api/admin",        require("./routes/adminRoutes"));
 app.use("/api/saved-jobs",   require("./routes/savedJobRoutes"));
 app.use("/api/ai",           require("./routes/aiRoutes"));
 
-app.get("/", (req, res) => res.send("TalentAI Backend running..."));
+app.get("/", (req, res) => res.send("Tawdify Backend running..."));
 
 const PORT = process.env.PORT || 8080;
 app.listen(PORT, () => console.log(`Server on port ${PORT}`));

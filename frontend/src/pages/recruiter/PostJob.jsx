@@ -75,7 +75,7 @@ export default function PostJob() {
             Job Submitted for Review
           </h2>
           <p style={{ fontSize:14, color:'var(--text-secondary)', lineHeight:1.7, marginBottom:28 }}>
-            Your job posting is now in the admin approval queue. It will appear to candidates once approved — usually within 24 hours.
+            Your job posting is now in the admin approval queue. It will appear to candidates once approved usually within 24 hours.
           </p>
           <div style={{ display:'flex', gap:10, justifyContent:'center' }}>
             <button className="btn btn-ghost" onClick={() => { setSuccess(false); setForm({ title:'', description:'', requiredSkills:'', contractType:'CDI', experienceLevel:'Mid', sector:'', salaryMin:'', salaryMax:'', deadline:'' }) }}>
@@ -100,7 +100,7 @@ export default function PostJob() {
         </button>
         <div className="page-header">
           <h1>Post a Job</h1>
-          <p>Fill in the details — your listing goes through admin review before going live</p>
+          <p>Fill in the details your listing goes through admin review before going live</p>
         </div>
 
         <div style={{ display:'grid', gridTemplateColumns:'1fr 320px', gap:24, alignItems:'start' }}>
@@ -160,7 +160,7 @@ export default function PostJob() {
                   <div className="form-group">
                     <label className="form-label">Sector / Industry</label>
                     <select className="form-select" name="sector" value={form.sector} onChange={handle}>
-                      <option value="">— Select sector —</option>
+                      <option value="">Select sector </option>
                       {SECTORS.map(s => <option key={s}>{s}</option>)}
                     </select>
                   </div>
@@ -210,7 +210,7 @@ export default function PostJob() {
                 Tips for better AI matching
               </div>
               {[
-                { icon:'psychology', tip:'List specific technical skills — the AI uses these for exact vector matching.' },
+                { icon:'psychology', tip:'List specific technical skills the AI uses these for exact vector matching.' },
                 { icon:'description', tip:'Write a detailed description. More context = better NLP similarity scores.' },
                 { icon:'bolt', tip:'Use industry-standard names (e.g. "Node.js" not "NodeJS").' },
                 { icon:'location_on', tip:'Adding coordinates lets your job appear on the visual map search.' },

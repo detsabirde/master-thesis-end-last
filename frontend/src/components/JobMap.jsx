@@ -4,6 +4,12 @@ import 'leaflet/dist/leaflet.css'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 
+const resolveUrl = (src) => {
+  if (!src) return null
+  if (src.startsWith('http')) return src
+  return `http://localhost:8080${src}`
+}
+
 // Fix default Leaflet icon paths broken by Webpack/Vite
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -16,12 +22,13 @@ L.Icon.Default.mergeOptions({
 function createCompanyMarker(job) {
   const company    = job.createdBy?.company || 'Co'
   const initials   = company.slice(0, 2).toUpperCase()
-  const logoUrl    = job.createdBy?.companyLogo
+  const logoUrl    = resolveUrl(job.createdBy?.companyLogo)
   const avatarColor = job.createdBy?.avatarColor || '#7c3aed'
 
   const html = logoUrl
-    ? `<div class="map-marker-logo" style="border-color:${avatarColor}">
-         <img src="${logoUrl}" alt="${company}" />
+    ? `<div class="map-marker-logo" style="border-color:${avatarColor}; position: relative; background:${avatarColor}">
+         <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 14px;">${initials}</span>
+         <img src="${logoUrl}" alt="${company}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit;" onerror="this.style.display='none'" />
        </div>`
     : `<div class="map-marker-logo" style="background:${avatarColor}; border-color:${avatarColor}">
          <span>${initials}</span>
@@ -54,14 +61,14 @@ const CONTRACT_COLORS = {
 }
 
 /**
- * JobMap — reusable map component.
+ * JobMap reusable map component.
  * Props:
- *   jobs         {Array}  — job objects with coordinates and createdBy populated
- *   flyTo        {[lat,lng] | null} — fly the map to this location
- *   onMarkerClick {fn}    — called with job when a marker is clicked
- *   height       {string} — CSS height (default '100%')
- *   center       {[lat,lng]} — initial center (default: Algeria)
- *   zoom         {number} — initial zoom (default: 5)
+ *   jobs         {Array}  job objects with coordinates and createdBy populated
+ *   flyTo        {[lat,lng] | null} fly the map to this location
+ *   onMarkerClick {fn}    called with job when a marker is clicked
+ *   height       {string} CSS height (default '100%')
+ *   center       {[lat,lng]} initial center (default: Algeria)
+ *   zoom         {number} initial zoom (default: 5)
  */
 export default function JobMap({
   jobs = [],
@@ -76,13 +83,13 @@ export default function JobMap({
       <MapContainer
         center={center}
         zoom={zoom}
-        style={{ height: '100%', width: '100%', background: '#0f0d1a' }}
+        style={{ height: '100%', width: '100%' }}
         zoomControl={false}
       >
-        {/* Dark styled tiles — CartoDB Dark Matter */}
+        {/* Light OSM tiles */}
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           maxZoom={20}
         />
 
@@ -106,13 +113,14 @@ export default function JobMap({
                 <div className="map-popup">
                   {/* Company header */}
                   <div className="map-popup-company">
-                    {job.createdBy?.companyLogo
-                      ? <img src={job.createdBy.companyLogo} alt="" className="map-popup-logo" />
-                      : <div className="map-popup-logo-fallback"
-                             style={{ background: job.createdBy?.avatarColor || '#7c3aed' }}>
-                          {(job.createdBy?.company || 'Co').slice(0, 2).toUpperCase()}
-                        </div>
-                    }
+                    <div className="map-popup-logo-fallback" style={{ position: 'relative', background: job.createdBy?.avatarColor || '#7c3aed' }}>
+                      <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800 }}>
+                        {(job.createdBy?.company || 'Co').slice(0, 2).toUpperCase()}
+                      </span>
+                      {job.createdBy?.companyLogo && (
+                        <img src={resolveUrl(job.createdBy.companyLogo)} alt="" className="map-popup-logo" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
+                      )}
+                    </div>
                     <div>
                       <div className="map-popup-company-name">{job.createdBy?.company || 'Company'}</div>
                       <div className="map-popup-location">
@@ -133,7 +141,7 @@ export default function JobMap({
                     )}
                   </div>
                   <Link to={`/jobs/${job._id}`} className="map-popup-btn">
-                    View Job →
+                    View Job
                   </Link>
                 </div>
               </Popup>

@@ -33,7 +33,7 @@ export default function CVBuilder() {
         </div>
 
         <div className="cv-builder-grid">
-          {/* Left — Form */}
+          {/* Left Form */}
           <div style={{display:'flex',flexDirection:'column',gap:16}}>
 
             {/* Personal */}
@@ -152,7 +152,7 @@ export default function CVBuilder() {
             </button>
           </div>
 
-          {/* Right — Live Preview */}
+          {/* Right Live Preview */}
           <div style={{position:'sticky',top:24,alignSelf:'start'}}>
             <div className="label-upper" style={{marginBottom:12}}>Live Preview</div>
             <div className="cv-preview" id="cv-print-area">
@@ -194,7 +194,7 @@ export default function CVBuilder() {
                   <h2>Education</h2>
                   {form.education.filter(e=>e.school||e.degree).map((ed,i) => (
                     <div key={i} style={{marginBottom:8,display:'flex',justifyContent:'space-between'}}>
-                      <span style={{fontSize:13}}><strong>{ed.degree}</strong>{ed.school && ` — ${ed.school}`}</span>
+                      <span style={{fontSize:13}}><strong>{ed.degree}</strong>{ed.school && ` ${ed.school}`}</span>
                       <span style={{fontSize:11,color:'#777'}}>{ed.year}</span>
                     </div>
                   ))}

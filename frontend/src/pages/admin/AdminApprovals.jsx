@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Topnav from '../../components/Topnav'
 import api from '../../api/axios'
 
@@ -15,7 +16,7 @@ function RejectModal({ title, onConfirm, onCancel }) {
     <div className="modal-overlay" onClick={onCancel}>
       <div className="modal" style={{ maxWidth:440 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="modal-title">Reject — {title}</h3>
+          <h3 className="modal-title">Reject {title}</h3>
           <button className="modal-close" onClick={onCancel}>✕</button>
         </div>
         <div style={{ padding:'4px 0 20px' }}>
@@ -48,8 +49,13 @@ function RecruiterCard({ r, onApprove, onReject }) {
           {r.fname[0]}{r.lname[0]}
         </div>
         <div style={{ flex:1 }}>
-          <div style={{ fontFamily:'var(--font-headline)', fontWeight:700, fontSize:15, color:'var(--text-primary)' }}>
+          <div style={{ fontFamily:'var(--font-headline)', fontWeight:700, fontSize:15, color:'var(--text-primary)', display:'flex', alignItems:'center', gap:6 }}>
             {r.fname} {r.lname}
+            {r.isApproved && (
+              <span className="verified-badge" title="Verified Company">
+                <span className="material-symbols-outlined">check</span>
+              </span>
+            )}
           </div>
           <div style={{ fontSize:12, color:'var(--text-secondary)' }}>{r.email}</div>
           {r.company && (
@@ -69,9 +75,13 @@ function RecruiterCard({ r, onApprove, onReject }) {
           {new Date(r.createdAt).toLocaleDateString()}
         </div>
         <span className={`badge ${r.isApproved ? 'badge-accepted' : 'badge-pending'}`}>
-          {r.isApproved ? '✓ Approved' : '⏳ Pending'}
+          {r.isApproved ? 'Approved' : '⏳ Pending'}
         </span>
         <div style={{ display:'flex', gap:8 }}>
+          <Link to={`/company/${r._id}`} className="btn btn-ghost btn-sm">
+            <span className="material-symbols-outlined" style={{ fontSize:14 }}>domain</span>
+            View Profile
+          </Link>
           {!r.isApproved && (
             <button className="btn btn-secondary btn-sm" onClick={() => onApprove(r._id)}>
               <span className="material-symbols-outlined" style={{ fontSize:14 }}>check_circle</span>
@@ -265,7 +275,7 @@ export default function AdminApprovals() {
   const approveJob = async (id) => {
     await api.put(`/admin/jobs/${id}/approve`)
     setJobs(prev => prev.map(j => j._id===id ? {...j, status:'approved', rejectionReason:''} : j))
-    flash('success', 'Job approved — now visible to candidates.')
+    flash('success', 'Job approved now visible to candidates.')
   }
   const rejectJob = async (id, reason) => {
     await api.put(`/admin/jobs/${id}/reject`, { reason })

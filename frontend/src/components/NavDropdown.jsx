@@ -2,13 +2,13 @@ import { useState, useRef } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 
 /**
- * NavDropdown — a hover-activated mega-dropdown for the top nav.
+ * NavDropdown a hover-activated mega-dropdown for the top nav.
  * Props:
- *   label    {string}   — primary nav item text
- *   icon     {string}   — Material Symbols icon name
- *   to       {string}   — direct link (navigated on click if no children)
- *   children {Array}    — sub-link objects: { label, to, icon, desc }
- *   isActive {boolean}  — whether any child is the current route
+ *   label    {string}   primary nav item text
+ *   icon     {string}   Material Symbols icon name
+ *   to       {string}   direct link (navigated on click if no children)
+ *   children {Array}    sub-link objects: { label, to, icon, desc }
+ *   isActive {boolean}  whether any child is the current route
  */
 export default function NavDropdown({ label, icon, to, children = [], isActive }) {
   const [open, setOpen] = useState(false)

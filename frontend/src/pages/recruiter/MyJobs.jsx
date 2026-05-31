@@ -75,7 +75,7 @@ export default function MyJobs() {
         },
         deadline: editForm.deadline || null,
       })
-      setMsg({ type:'success', text:'Job updated — sent for re-approval.' })
+      setMsg({ type:'success', text:'Job updated sent for re-approval.' })
       setEditModal(null)
       fetchJobs()
     } catch (err) {
@@ -88,6 +88,16 @@ export default function MyJobs() {
     await api.delete(`/jobs/${id}`)
     setJobs(jobs.filter(j => j._id !== id))
     setMsg({ type:'success', text:'Job deleted.' })
+  }
+
+  const toggleJobStatus = async (id) => {
+    try {
+      const { data } = await api.patch(`/jobs/${id}/toggle-status`)
+      setJobs(jobs.map(j => j._id === id ? { ...j, isOpen: data.job.isOpen } : j))
+      setMsg({ type:'success', text: data.message })
+    } catch (err) {
+      setMsg({ type:'error', text: err.response?.data?.message || 'Failed to update status.' })
+    }
   }
 
   return (
@@ -122,11 +132,19 @@ export default function MyJobs() {
                 {/* Header row */}
                 <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:10 }}>
                   <div className="job-card-title">{job.title}</div>
-                  <span className={`job-status-${job.status || 'pending'}`}>
-                    {job.status === 'approved' ? '✓ Live'
-                     : job.status === 'rejected' ? '✗ Rejected'
-                     : '⏳ Pending'}
-                  </span>
+                  <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+                    {job.deadline && new Date(job.deadline) < new Date() && (
+                      <span className="badge badge-rejected" style={{ fontSize:11 }}>Expired</span>
+                    )}
+                    {!job.isOpen && (
+                      <span className="badge badge-default" style={{ fontSize:11 }}>Closed</span>
+                    )}
+                    <span className={`job-status-${job.status || 'pending'}`}>
+                      {job.status === 'approved' ? 'Live'
+                       : job.status === 'rejected' ? '✗ Rejected'
+                       : '⏳ Pending'}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Rejection reason */}
@@ -164,10 +182,16 @@ export default function MyJobs() {
                   <span className="job-card-date">{new Date(job.createdAt).toLocaleDateString()}</span>
                   <div className="flex gap-8">
                     {job.status === 'approved' && (
-                      <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/applicants/${job._id}`)}>
-                        <span className="material-symbols-outlined" style={{ fontSize:14 }}>group</span>
-                        Applicants
-                      </button>
+                      <>
+                        <button className="btn btn-secondary btn-sm" onClick={() => toggleJobStatus(job._id)}>
+                          <span className="material-symbols-outlined" style={{ fontSize:14 }}>{job.isOpen ? 'block' : 'check_circle'}</span>
+                          {job.isOpen ? 'Close Job' : 'Re-open Job'}
+                        </button>
+                        <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/applicants/${job._id}`)}>
+                          <span className="material-symbols-outlined" style={{ fontSize:14 }}>group</span>
+                          Applicants
+                        </button>
+                      </>
                     )}
                     <button className="btn btn-ghost btn-sm" onClick={() => openEdit(job)}>Edit</button>
                     <button className="btn btn-danger btn-sm" onClick={() => deleteJob(job._id)}>Delete</button>
@@ -184,7 +208,7 @@ export default function MyJobs() {
         <div className="modal-overlay" onClick={() => setEditModal(null)}>
           <div className="modal" style={{ maxWidth:700, maxHeight:'90vh', overflowY:'auto' }} onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="modal-title">Edit Job — {editModal.title}</h3>
+              <h3 className="modal-title">Edit Job {editModal.title}</h3>
               <button className="modal-close" onClick={() => setEditModal(null)}>✕</button>
             </div>
 
@@ -233,7 +257,7 @@ export default function MyJobs() {
                   <div className="form-group">
                     <label className="form-label">Sector</label>
                     <select className="form-select" value={editForm.sector} onChange={ef('sector')}>
-                      <option value="">— Select sector —</option>
+                      <option value="">Select sector </option>
                       {SECTORS.map(s => <option key={s}>{s}</option>)}
                     </select>
                   </div>

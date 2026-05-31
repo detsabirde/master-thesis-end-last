@@ -42,7 +42,11 @@ exports.getJobs = async (req, res) => {
     if (req.user.role === "recruiter") {
       filter = { createdBy: req.user._id };
     } else {
-      filter = { status: "approved" };
+      filter = { 
+        status: "approved",
+        isOpen: true,
+        $or: [{ deadline: null }, { deadline: { $gte: new Date() } }]
+      };
     }
 
     const jobs = await Job.find(filter)
@@ -60,6 +64,8 @@ exports.getMapJobs = async (req, res) => {
   try {
     const jobs = await Job.find({
       status: "approved",
+      isOpen: true,
+      $or: [{ deadline: null }, { deadline: { $gte: new Date() } }],
       "coordinates.lat": { $exists: true, $ne: null },
       "coordinates.lng": { $exists: true, $ne: null },
     })
@@ -139,6 +145,23 @@ exports.deleteJob = async (req, res) => {
       return res.status(403).json({ message: "Not allowed" });
     await job.deleteOne();
     res.json({ message: "Job deleted" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+// PATCH /api/jobs/:id/toggle-status
+exports.toggleJobStatus = async (req, res) => {
+  try {
+    const job = await Job.findById(req.params.id);
+    if (!job) return res.status(404).json({ message: "Job not found" });
+    if (job.createdBy.toString() !== req.user._id.toString())
+      return res.status(403).json({ message: "Not allowed" });
+    
+    job.isOpen = !job.isOpen;
+    await job.save();
+    
+    res.json({ message: `Job marked as ${job.isOpen ? 'available' : 'unavailable'}`, job });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

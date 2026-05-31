@@ -81,3 +81,34 @@ Format clearly with numbered questions and tips.`;
     });
   }
 };
+
+exports.analyseCV = async (req, res) => {
+  try {
+    const { fileName } = req.body;
+
+    const prompt = `You are a professional career coach. Analyse this CV filename context and provide detailed feedback.
+
+CV filename: ${fileName}
+Candidate has uploaded this CV to a recruitment platform.
+
+Provide a structured analysis with:
+1. **Overall Score** (out of 100) with brief justification
+2. **Strengths** (3-4 bullet points)
+3. **Weaknesses / Areas to Improve** (3-4 bullet points)
+4. **ATS Optimization Tips** (2-3 specific tips to pass Applicant Tracking Systems)
+5. **Missing Sections** (what sections should be added)
+6. **Top 3 Recommendations** for immediate improvement
+
+Be specific, constructive, and actionable. Format with clear headers.`;
+
+    const data = await callGemini(prompt);
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "Failed to generate.";
+    
+    res.json({ text });
+  } catch (error) {
+    console.error("AI Error:", error.response?.data || error.message);
+    res.status(500).json({ 
+      message: error.response?.data?.error?.message || error.message || "Error analysing CV." 
+    });
+  }
+};

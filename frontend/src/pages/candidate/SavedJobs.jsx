@@ -88,7 +88,7 @@ export default function SavedJobs() {
         <div className="modal-overlay" onClick={() => setApplyModal(null)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h3 className="modal-title">Apply — {applyModal.title}</h3>
+              <h3 className="modal-title">Apply {applyModal.title}</h3>
               <button className="modal-close" onClick={() => setApplyModal(null)}>✕</button>
             </div>
             {cvs.length === 0 ? (
@@ -100,7 +100,7 @@ export default function SavedJobs() {
                 <div className="form-group" style={{marginBottom:22}}>
                   <label className="form-label">Choose CV to submit</label>
                   <select className="form-select" value={selectedCv} onChange={e => setSelectedCv(e.target.value)}>
-                    <option value="">— Select a CV —</option>
+                    <option value="">Select a CV </option>
                     {cvs.map(cv => <option key={cv._id} value={cv._id}>{cv.fileName}</option>)}
                   </select>
                 </div>

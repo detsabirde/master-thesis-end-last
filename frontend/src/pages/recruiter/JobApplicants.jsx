@@ -2,109 +2,40 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import Topnav from '../../components/Topnav'
 import ScoreBadge from '../../components/ScoreBadge'
+import CandidateProfileModal from '../../components/CandidateProfileModal'
 import api from '../../api/axios'
 
 const API = 'http://localhost:8080'
-const statusOptions = ['pending', 'reviewed', 'accepted', 'rejected']
+const statusOptions = ['pending', 'accepted', 'rejected']
 const statusConfig = {
   pending:  { label: 'Pending',  cls: 'badge-pending'  },
-  reviewed: { label: 'Reviewed', cls: 'badge-reviewed' },
   accepted: { label: 'Accepted', cls: 'badge-accepted' },
   rejected: { label: 'Rejected', cls: 'badge-rejected' },
 }
 
-function calcAge(dob) {
-  if (!dob) return null
-  const today = new Date(), birth = new Date(dob)
-  let age = today.getFullYear() - birth.getFullYear()
-  const m = today.getMonth() - birth.getMonth()
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--
-  return age
-}
 
-function formatDate(dob) {
-  if (!dob) return null
-  return new Date(dob).toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
-}
-
-function CandidateProfileModal({ candidate, onClose }) {
-  if (!candidate) return null
-  const initials = `${candidate.fname?.[0] || ''}${candidate.lname?.[0] || ''}`.toUpperCase()
-  const age      = calcAge(candidate.dob)
-  const birthday = formatDate(candidate.dob)
-
+function ConfirmStatusModal({ data, onConfirm, onClose }) {
+  if (!data) return null;
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" style={{ maxWidth: 460 }} onClick={e => e.stopPropagation()}>
+      <div className="modal" style={{ maxWidth: 400 }} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h3 className="modal-title">Candidate Profile</h3>
+          <h3 className="modal-title">Confirm Status Change</h3>
           <button className="modal-close" onClick={onClose}>✕</button>
         </div>
-
-        {/* Header row — avatar + name */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 22, paddingBottom: 22, borderBottom: '1px solid rgba(196,198,205,0.2)' }}>
-          <div style={{
-            width: 60, height: 60, borderRadius: 'var(--radius-sm)',
-            background: candidate.avatarColor || '#006397',
-            display: 'grid', placeItems: 'center',
-            fontSize: 20, fontWeight: 800, fontFamily: 'var(--font-headline)',
-            color: 'white', flexShrink: 0,
-          }}>
-            {initials}
+        <p style={{ marginBottom: 20, color: 'var(--text-secondary)' }}>
+          Are you sure you want to change <strong>{data.candidateName}</strong>'s status to <strong style={{ textTransform: 'capitalize' }}>{data.newStatus}</strong>?
+        </p>
+        {data.newStatus === 'accepted' && (
+          <div className="alert alert-success" style={{ marginBottom: 20 }}>
+            <span className="material-symbols-outlined" style={{ fontSize: 16, verticalAlign: 'text-bottom', marginRight: 4 }}>mail</span>
+            An automated professional acceptance email will be queued for this candidate. You'll have 15 seconds to undo this action if you made a mistake.
           </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: 18, color: 'var(--text-primary)' }}>
-              {candidate.fname} {candidate.lname}
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2 }}>{candidate.email}</div>
-          </div>
+        )}
+        <div className="flex gap-12" style={{ justifyContent: 'flex-end' }}>
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className={`btn ${data.newStatus === 'accepted' ? 'btn-primary' : 'btn-danger'}`} onClick={() => { onConfirm(data.appId, data.newStatus); onClose(); }}>Confirm</button>
         </div>
-
-        {/* Age & Birthday — shown to recruiter only */}
-        {(age !== null || birthday) && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-            {age !== null && (
-              <div style={{ background: 'var(--glass-01)', borderRadius: 'var(--radius-sm)', padding: '12px 14px' }}>
-                <div className="label-upper" style={{ marginBottom: 4 }}>Age</div>
-                <div style={{ fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: 22, color: 'var(--text-primary)' }}>
-                  {age} <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--text-secondary)' }}>years old</span>
-                </div>
-              </div>
-            )}
-            {birthday && (
-              <div style={{ background: 'var(--glass-01)', borderRadius: 'var(--radius-sm)', padding: '12px 14px' }}>
-                <div className="label-upper" style={{ marginBottom: 4 }}>Birthday</div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', marginTop: 4 }}>{birthday}</div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* About */}
-        {candidate.about && (
-          <div style={{ marginBottom: 20 }}>
-            <div className="label-upper" style={{ marginBottom: 8 }}>About</div>
-            <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.75 }}>
-              {candidate.about}
-            </p>
-          </div>
-        )}
-
-        {/* Skills */}
-        {candidate.skills?.length > 0 && (
-          <div>
-            <div className="label-upper" style={{ marginBottom: 10 }}>Skills</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {candidate.skills.map(s => <span key={s} className="skill-tag">{s}</span>)}
-            </div>
-          </div>
-        )}
-
-        {!candidate.about && !candidate.skills?.length && age === null && (
-          <div className="empty-state" style={{ padding: '20px 0' }}>
-            <div className="empty-state-sub">This candidate hasn't filled in their profile yet.</div>
-          </div>
-        )}
       </div>
     </div>
   )
@@ -123,6 +54,7 @@ export default function JobApplicants() {
   const [evalProgress, setEvalProgress]   = useState({ done: 0, total: 0 })
   const [msg, setMsg]                     = useState({ type: '', text: '' })
   const [profileModal, setProfileModal]   = useState(null)
+  const [confirmStatusModal, setConfirmStatusModal] = useState(null)
   const [search, setSearch]               = useState('')
 
   const sortByScore = (arr) => [...arr].sort((x, y) => {
@@ -239,7 +171,7 @@ export default function JobApplicants() {
               <p>
                 <strong style={{ color: 'var(--text-primary)' }}>{jobTitle}</strong>
                 {' · '}{applications.length} application{applications.length !== 1 ? 's' : ''}
-                {' · '}ranked by AI score ↓
+                {' · '}ranked by AI score
               </p>
             </div>
             {applications.length > 0 && (
@@ -352,7 +284,14 @@ export default function JobApplicants() {
 
                     <select className="form-select" style={{ width: 'auto', padding: '6px 10px', fontSize: 12 }}
                       value={app.status} disabled={updating === app._id}
-                      onChange={e => updateStatus(app._id, e.target.value)}>
+                      onChange={e => {
+                        const newStatus = e.target.value;
+                        if (newStatus === 'accepted' || newStatus === 'rejected') {
+                          setConfirmStatusModal({ appId: app._id, newStatus, candidateName: `${cand.fname} ${cand.lname}` })
+                        } else {
+                          updateStatus(app._id, newStatus)
+                        }
+                      }}>
                       {statusOptions.map(s => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
                     </select>
 
@@ -373,6 +312,7 @@ export default function JobApplicants() {
       </main>
 
       {profileModal && <CandidateProfileModal candidate={profileModal} onClose={() => setProfileModal(null)} />}
+      {confirmStatusModal && <ConfirmStatusModal data={confirmStatusModal} onConfirm={updateStatus} onClose={() => setConfirmStatusModal(null)} />}
     </div>
   )
 }

@@ -98,7 +98,7 @@ export default function RecruiterDashboard() {
           <>
             <div className="flex-between" style={{marginBottom:14}}>
               <div className="label-upper">Recent Job Postings</div>
-              <button className="btn btn-ghost btn-sm" onClick={()=>navigate('/my-jobs')}>View all →</button>
+              <button className="btn btn-ghost btn-sm" onClick={()=>navigate('/my-jobs')}>View all</button>
             </div>
             <div style={{display:'flex',flexDirection:'column',gap:10}}>
               {jobs.map(job => (

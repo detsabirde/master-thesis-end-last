@@ -5,7 +5,8 @@ const UserSchema = new mongoose.Schema(
     fname:       { type: String, required: true },
     lname:       { type: String, required: true },
     email:       { type: String, required: true, unique: true },
-    password:    { type: String, required: true },
+    password:    { type: String, default: null },            // null for Google-only accounts
+    googleId:    { type: String, default: null, sparse: true, unique: true }, // Google OAuth ID
     role:        { type: String, enum: ["candidate", "recruiter", "admin"], default: "candidate" },
     dob:         { type: Date, default: null },
     about:       { type: String, default: "" },
@@ -29,6 +30,7 @@ const UserSchema = new mongoose.Schema(
       default: "1-10",
     },
     companyWilaya:      { type: String, default: "" },
+    companyCity:        { type: String, default: "" },
     companyWebsite:     { type: String, default: "" },
     companyCoordinates: {
       lat: { type: Number, default: null },

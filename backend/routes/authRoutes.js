@@ -1,13 +1,14 @@
 const express = require("express");
 const router  = express.Router();
 const {
-  register, login, getMe, updateProfile, getCompany, uploadImage,
+  register, login, googleAuth, getMe, updateProfile, getCompany, uploadImage,
 } = require("../controllers/authController");
 const { auth }     = require("../middlewares/auth");
 const uploadImageMiddleware = require("../middlewares/uploadImage");
 
 router.post("/register",           register);
 router.post("/login",              login);
+router.post("/google",             googleAuth);
 router.get( "/me",          auth,  getMe);
 router.put( "/profile",     auth,  updateProfile);
 router.get( "/company/:id", auth,  getCompany);   // Public company profile

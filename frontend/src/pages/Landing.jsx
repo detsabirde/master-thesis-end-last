@@ -20,7 +20,7 @@ const steps = [
   { n: '01', icon: 'upload_file', title: 'Upload your CV', desc: 'Candidates upload their CV in PDF or DOCX. Our engine extracts every skill, experience, and qualification automatically.' },
   { n: '02', icon: 'work', title: 'Recruiter posts a job', desc: 'Recruiters describe the role and list required skills. The more detail, the more accurate the AI matching.' },
   { n: '03', icon: 'psychology', title: 'AI computes the match', desc: 'Our transformer model encodes both texts into semantic vectors and computes a precise compatibility score 0–100.' },
-  { n: '04', icon: 'leaderboard', title: 'Ranked results', desc: 'Recruiters see candidates ranked best-first. No more reading 200 CVs — the best matches are always at the top.' },
+  { n: '04', icon: 'leaderboard', title: 'Ranked results', desc: 'Recruiters see candidates ranked best-first. No more reading 200 CVs the best matches are always at the top.' },
 ]
 
 const techStack = [
@@ -43,27 +43,33 @@ export default function Landing() {
       {/* ── Navbar ─────────────────────────────────── */}
       <nav className="landing-nav">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 32, height: 32, background: 'var(--gradient-brand)', borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center', boxShadow: 'var(--shadow-glow-sm)' }}>
-            <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'white', fontVariationSettings: "'FILL' 1" }}>psychology</span>
+          <div style={{ width: 32, height: 32, display: 'grid', placeItems: 'center' }}>
+            <img src="/logo.svg" alt="Tawdify Logo" style={{ width: '100%', height: '100%' }} />
           </div>
-          <div className="landing-nav-logo">Talent<span>AI</span></div>
+          <div className="landing-nav-logo">Tawdify</div>
         </div>
         <div className="landing-nav-links">
-          {['How it works', 'Technology', 'For Candidates', 'For Recruiters'].map(l => (
-            <span key={l} className="landing-nav-link">{l}</span>
+          {[
+            { label: 'How it works', id: 'how-it-works' },
+            { label: 'For Candidates', id: 'for-candidates' },
+            { label: 'For Recruiters', id: 'for-recruiters' },
+          ].map(l => (
+            <span key={l.label} className="landing-nav-link" onClick={() => document.getElementById(l.id)?.scrollIntoView({ behavior: 'smooth' })} style={{ cursor: 'pointer' }}>
+              {l.label}
+            </span>
           ))}
         </div>
         <div className="landing-nav-actions">
           <Link to="/login"><button className="btn btn-ghost">Sign In</button></Link>
-          <Link to="/register"><button className="btn btn-primary">Get Started →</button></Link>
+          <Link to="/register"><button className="btn btn-primary">Get Started</button></Link>
         </div>
       </nav>
 
       {/* ── Hero ────────────────────────────────────── */}
-      <section style={{ position: 'relative', overflow: 'hidden', padding: '100px 0 80px' }}>
-        {/* Background orbs */}
-        <div style={{ position: 'absolute', top: -200, left: '10%', width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(124,58,237,0.18) 0%, transparent 70%)', pointerEvents: 'none', animation: 'orbFloat 10s ease-in-out infinite' }} />
-        <div style={{ position: 'absolute', bottom: -100, right: '5%', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(236,72,153,0.12) 0%, transparent 70%)', pointerEvents: 'none', animation: 'orbFloat 12s ease-in-out infinite reverse' }} />
+      <section style={{ position: 'relative', overflow: 'hidden', padding: '100px 0 80px', background: '#ffffff' }}>
+        {/* Soft blue ambient orbs */}
+        <div style={{ position: 'absolute', top: -150, left: '5%', width: 500, height: 500, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,102,255,0.07) 0%, transparent 65%)', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', bottom: -80, right: '8%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(0,180,216,0.06) 0%, transparent 65%)', pointerEvents: 'none' }} />
 
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 60px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'center', position: 'relative', zIndex: 1 }}>
 
@@ -112,9 +118,17 @@ export default function Landing() {
             </div>
           </div>
 
-          {/* Right — AI ranking card */}
+          {/* Right AI ranking card */}
           <div>
-            <div style={{ background: 'rgba(15,13,26,0.70)', border: '1px solid var(--glass-border)', borderRadius: 'var(--radius-lg)', padding: 28, backdropFilter: 'blur(24px)', boxShadow: 'var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.04)' }}>
+            <div style={{
+              background: 'rgba(255,255,255,0.90)',
+              border: '1px solid rgba(0,102,255,0.10)',
+              borderRadius: 'var(--radius-xl)',
+              padding: 28,
+              backdropFilter: 'blur(32px) saturate(200%)',
+              WebkitBackdropFilter: 'blur(32px) saturate(200%)',
+              boxShadow: '0 8px 40px rgba(0,102,255,0.10), 0 2px 12px rgba(0,0,0,0.06)',
+            }}>
 
               {/* Header */}
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
@@ -122,7 +136,7 @@ export default function Landing() {
                   <div style={{ fontFamily: 'var(--font-headline)', fontWeight: 700, fontSize: 15, color: 'var(--text-primary)' }}>Senior Backend Developer</div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>TechCorp · Node.js, MongoDB, Docker</div>
                 </div>
-                <div style={{ width: 36, height: 36, background: 'var(--accent-subtle)', border: '1px solid rgba(124,58,237,0.3)', borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center' }}>
+                <div style={{ width: 36, height: 36, background: 'var(--accent-subtle)', border: '1px solid rgba(0,102,255,0.2)', borderRadius: 'var(--radius-sm)', display: 'grid', placeItems: 'center' }}>
                   <span className="material-symbols-outlined" style={{ color: 'var(--accent-text)', fontSize: 20 }}>work</span>
                 </div>
               </div>
@@ -138,12 +152,11 @@ export default function Landing() {
                 const barClr = c.score >= 70 ? '#10b981' : c.score >= 40 ? '#f59e0b' : '#f43f5e'
                 return (
                   <div key={i} style={{
-                    display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12,
+                    display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10,
                     padding: '10px 12px',
-                    background: i === 0 ? 'var(--accent-subtle)' : 'var(--glass-01)',
-                    border: `1px solid ${i === 0 ? 'rgba(124,58,237,0.3)' : 'var(--glass-border)'}`,
+                    background: i === 0 ? 'rgba(0,102,255,0.06)' : 'rgba(0,0,0,0.02)',
+                    border: `1px solid ${i === 0 ? 'rgba(0,102,255,0.15)' : 'rgba(0,0,0,0.06)'}`,
                     borderRadius: 'var(--radius-sm)',
-                    transition: 'all 0.2s',
                   }}>
                     <div style={{ width: 22, fontFamily: 'var(--font-headline)', fontWeight: 800, fontSize: 13, color: i === 0 ? 'var(--accent-text)' : 'var(--text-muted)', textAlign: 'center' }}>
                       {i + 1}
@@ -156,8 +169,8 @@ export default function Landing() {
                       <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{c.role}</div>
                     </div>
                     <div style={{ width: 120 }}>
-                      <div style={{ height: 4, background: 'var(--glass-03)', borderRadius: 'var(--radius-full)', overflow: 'hidden', marginBottom: 3 }}>
-                        <div style={{ height: '100%', width: `${c.score}%`, background: barClr, borderRadius: 'var(--radius-full)', boxShadow: `0 0 6px ${barClr}66` }} />
+                      <div style={{ height: 4, background: 'rgba(0,0,0,0.08)', borderRadius: 'var(--radius-full)', overflow: 'hidden', marginBottom: 3 }}>
+                        <div style={{ height: '100%', width: `${c.score}%`, background: barClr, borderRadius: 'var(--radius-full)' }} />
                       </div>
                       <div style={{ fontSize: 11, fontWeight: 700, color: barClr, textAlign: 'right' }}>{c.score}%</div>
                     </div>
@@ -165,7 +178,7 @@ export default function Landing() {
                 )
               })}
 
-              <div style={{ marginTop: 14, padding: '10px 14px', background: 'var(--accent-subtle)', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 'var(--radius-sm)', fontSize: 12, color: 'var(--accent-text)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ marginTop: 14, padding: '10px 14px', background: 'var(--accent-subtle)', border: '1px solid rgba(0,102,255,0.15)', borderRadius: 'var(--radius-sm)', fontSize: 12, color: 'var(--accent-text)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span className="material-symbols-outlined" style={{ fontSize: 14, fontVariationSettings: "'FILL' 1" }}>bolt</span>
                 4 candidates ranked in 0.8 seconds
               </div>
@@ -174,8 +187,8 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── How it works ────────────────────────────── */}
-      <section style={{ padding: '80px 0', borderTop: '1px solid var(--glass-border)', position: 'relative' }}>
+      {/* ── How it works ────────────────────────── */}
+      <section id="how-it-works" style={{ padding: '80px 0', background: '#f8f9ff', borderTop: '1px solid rgba(0,102,255,0.07)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 60px' }}>
           <div style={{ marginBottom: 52 }}>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--accent-text)', marginBottom: 10 }}>Process</div>
@@ -186,9 +199,9 @@ export default function Landing() {
             {steps.map((s, i) => (
               <div key={i} style={{ position: 'relative' }}>
                 {i < steps.length - 1 && (
-                  <div style={{ position: 'absolute', top: 22, left: 'calc(50% + 28px)', right: '-50%', height: 1, background: 'linear-gradient(90deg, rgba(124,58,237,0.4), transparent)', zIndex: 0 }} />
+                  <div style={{ position: 'absolute', top: 22, left: 'calc(50% + 28px)', right: '-50%', height: 1, background: 'linear-gradient(90deg, rgba(0,102,255,0.25), transparent)', zIndex: 0 }} />
                 )}
-                <div style={{ background: 'var(--glass-02)', border: '1px solid var(--glass-border)', borderRadius: 'var(--radius)', padding: '24px 20px', backdropFilter: 'blur(16px)', position: 'relative', zIndex: 1, transition: 'all 0.25s ease' }}>
+                <div style={{ background: 'rgba(255,255,255,0.95)', border: '1px solid rgba(0,102,255,0.08)', borderRadius: 'var(--radius)', padding: '24px 20px', boxShadow: '0 2px 16px rgba(0,102,255,0.06)', position: 'relative', zIndex: 1, transition: 'all 0.25s ease' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
                     <div style={{ width: 40, height: 40, borderRadius: 'var(--radius-sm)', background: 'var(--gradient-brand)', display: 'grid', placeItems: 'center', flexShrink: 0, boxShadow: 'var(--shadow-glow-sm)' }}>
                       <span className="material-symbols-outlined" style={{ fontSize: 18, color: 'white', fontVariationSettings: "'FILL' 1" }}>{s.icon}</span>
@@ -204,13 +217,13 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Two roles ───────────────────────────────── */}
-      <section style={{ padding: '80px 0', borderTop: '1px solid var(--glass-border)' }}>
+      {/* ── Two roles ────────────────────────────── */}
+      <section style={{ padding: '80px 0', background: '#ffffff', borderTop: '1px solid rgba(0,102,255,0.07)' }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 60px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
 
           {/* Candidate */}
-          <div style={{ background: 'var(--glass-02)', border: '1px solid var(--glass-border)', borderRadius: 'var(--radius-lg)', padding: 36, backdropFilter: 'blur(16px)' }}>
-            <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-sm)', background: 'var(--accent-subtle)', border: '1px solid rgba(124,58,237,0.25)', display: 'grid', placeItems: 'center', marginBottom: 20 }}>
+          <div id="for-candidates" style={{ background: 'rgba(255,255,255,0.95)', border: '1px solid rgba(0,102,255,0.08)', borderRadius: 'var(--radius-lg)', padding: 36, boxShadow: '0 4px 24px rgba(0,102,255,0.06)' }}>
+            <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-sm)', background: 'var(--accent-subtle)', border: '1px solid rgba(0,102,255,0.15)', display: 'grid', placeItems: 'center', marginBottom: 20 }}>
               <span className="material-symbols-outlined" style={{ fontSize: 24, color: 'var(--accent-text)', fontVariationSettings: "'FILL' 1" }}>person</span>
             </div>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--accent-text)', marginBottom: 8 }}>For Candidates</div>
@@ -230,12 +243,12 @@ export default function Landing() {
               ))}
             </ul>
             <div style={{ marginTop: 28 }}>
-              <Link to="/register"><button className="btn btn-secondary">Join as candidate →</button></Link>
+              <Link to="/register"><button className="btn btn-secondary">Join as candidate</button></Link>
             </div>
           </div>
 
           {/* Recruiter */}
-          <div style={{ background: 'var(--gradient-subtle)', border: '1px solid var(--glass-border-hi)', borderRadius: 'var(--radius-lg)', padding: 36, backdropFilter: 'blur(16px)', position: 'relative', overflow: 'hidden' }}>
+          <div id="for-recruiters" style={{ background: 'linear-gradient(135deg, rgba(0,102,255,0.04) 0%, rgba(0,180,216,0.04) 100%)', border: '1px solid rgba(0,102,255,0.12)', borderRadius: 'var(--radius-lg)', padding: 36, position: 'relative', overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,102,255,0.06)' }}>
             <div style={{ position: 'absolute', top: -60, right: -60, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)', pointerEvents: 'none' }} />
             <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-sm)', background: 'var(--gradient-brand)', display: 'grid', placeItems: 'center', marginBottom: 20, boxShadow: 'var(--shadow-glow-sm)', position: 'relative' }}>
               <span className="material-symbols-outlined" style={{ fontSize: 24, color: 'white', fontVariationSettings: "'FILL' 1" }}>domain</span>
@@ -257,7 +270,7 @@ export default function Landing() {
               ))}
             </ul>
             <div style={{ marginTop: 28, position: 'relative' }}>
-              <Link to="/register"><button className="btn btn-primary">Join as recruiter →</button></Link>
+              <Link to="/register"><button className="btn btn-primary">Join as recruiter</button></Link>
             </div>
           </div>
         </div>
@@ -283,9 +296,9 @@ export default function Landing() {
         </div>
       </section> */}
 
-      {/* ── CTA footer ──────────────────────────────── */}
-      <section style={{ padding: '100px 60px', textAlign: 'center', borderTop: '1px solid var(--glass-border)', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 800, height: 400, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(124,58,237,0.12) 0%, transparent 70%)', pointerEvents: 'none' }} />
+      {/* ── CTA footer ────────────────────────── */}
+      <section style={{ padding: '100px 60px', textAlign: 'center', background: '#f8f9ff', borderTop: '1px solid rgba(0,102,255,0.07)', position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 800, height: 400, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(0,102,255,0.07) 0%, transparent 65%)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 560, margin: '0 auto', position: 'relative', zIndex: 1 }}>
           <h2 style={{ fontFamily: 'var(--font-headline)', fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', marginBottom: 16 }}>
             Ready to hire{' '}

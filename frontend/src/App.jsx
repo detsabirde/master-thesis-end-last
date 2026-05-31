@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { GoogleOAuthProvider } from '@react-oauth/google'
 import { useAuth } from './context/AuthContext'
 
 // Public
@@ -34,6 +35,7 @@ import CompanyProfile     from './pages/company/CompanyProfile'
 import AdminOverview   from './pages/admin/AdminOverview'
 import AdminUsers      from './pages/admin/AdminUsers'
 import AdminApprovals  from './pages/admin/AdminApprovals'
+import AdminCourses    from './pages/admin/AdminCourses'
 
 function ProtectedRoute({ children, role }) {
   const { user, token } = useAuth()
@@ -58,8 +60,10 @@ function HomeRedirect() {
 }
 
 export default function App() {
+  const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || 'dummy-client-id'
   return (
-    <BrowserRouter>
+    <GoogleOAuthProvider clientId={clientId}>
+      <BrowserRouter>
       <Routes>
         {/* Public */}
         <Route path="/"         element={<HomeRedirect />} />
@@ -69,7 +73,7 @@ export default function App() {
         {/* Shared */}
         <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
-        {/* Company profile — accessible to any authenticated user */}
+        {/* Company profile accessible to any authenticated user */}
         <Route path="/company/:userId" element={<ProtectedRoute><CompanyProfile /></ProtectedRoute>} />
 
         {/* ── Candidate ── */}
@@ -91,13 +95,15 @@ export default function App() {
         <Route path="/applicants/:jobId"   element={<ProtectedRoute role="recruiter"><JobApplicants /></ProtectedRoute>} />
 
         {/* ── Admin ── */}
-        <Route path="/admin"         element={<AdminRoute><AdminOverview /></AdminRoute>} />
-        <Route path="/admin/users"   element={<AdminRoute><AdminUsers /></AdminRoute>} />
-        <Route path="/admin/approve" element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+        <Route path="/admin"          element={<AdminRoute><AdminOverview  /></AdminRoute>} />
+        <Route path="/admin/users"    element={<AdminRoute><AdminUsers     /></AdminRoute>} />
+        <Route path="/admin/approve"  element={<AdminRoute><AdminApprovals /></AdminRoute>} />
+        <Route path="/admin/courses"  element={<AdminRoute><AdminCourses   /></AdminRoute>} />
 
         {/* Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
+    </GoogleOAuthProvider>
   )
 }

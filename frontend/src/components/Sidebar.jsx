@@ -41,8 +41,9 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <div className="sidebar-logo">
-        <span className="sidebar-logo-text">Talent<span>AI</span></span>
+      <div className="sidebar-logo" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <img src="/logo.svg" alt="Tawdify Logo" style={{ width: 28, height: 28 }} />
+        <span className="sidebar-logo-text">Tawdify</span>
         {user?.role === 'admin' && (
           <span style={{ fontSize: 10, background: '#ba1a1a', color: 'white', padding: '2px 6px', borderRadius: 4, fontWeight: 700, marginLeft: 4 }}>ADMIN</span>
         )}

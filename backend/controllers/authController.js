@@ -4,6 +4,10 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt    = require("jsonwebtoken");
 const { loginValidation, registerValidation } = require("../validations/authValidation");
+const { OAuth2Client } = require("google-auth-library");
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
 
 // Helper — calculate age from date of birth
 function calcAge(dob) {
@@ -38,6 +42,7 @@ function safeUser(user) {
     companySector:       user.companySector,
     companySize:         user.companySize,
     companyWilaya:       user.companyWilaya,
+    companyCity:         user.companyCity,
     companyWebsite:      user.companyWebsite,
     companyCoordinates:  user.companyCoordinates,
   };
@@ -162,11 +167,16 @@ exports.updateProfile = async (req, res) => {
 
     // Company profile fields (recruiter)
     if (user.role === "recruiter") {
+      const {
+        company, companyAbout, companySector, companySize,
+        companyWilaya, companyCity, companyWebsite, companyLogo, companyBanner, companyCoordinates,
+      } = req.body;
       if (company       !== undefined) user.company       = company;
       if (companyAbout  !== undefined) user.companyAbout  = companyAbout;
       if (companySector !== undefined) user.companySector = companySector;
       if (companySize)                 user.companySize   = companySize;
       if (companyWilaya !== undefined) user.companyWilaya = companyWilaya;
+      if (companyCity   !== undefined) user.companyCity   = companyCity;
       if (companyWebsite!== undefined) user.companyWebsite= companyWebsite;
       if (companyLogo   !== undefined) user.companyLogo   = companyLogo;
       if (companyBanner !== undefined) user.companyBanner = companyBanner;
@@ -213,5 +223,45 @@ exports.uploadImage = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: "Server error." });
+  }
+};
+
+// POST /api/auth/google
+exports.googleAuth = async (req, res) => {
+  try {
+    const { token } = req.body;
+    if (!token) return res.status(400).json({ message: "No token provided." });
+
+    const ticket = await googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    
+    const payload = ticket.getPayload();
+    const { email, given_name, family_name, sub, picture } = payload;
+
+    let user = await User.findOne({ email });
+
+    if (!user) {
+      user = new User({
+        fname: given_name || "Google User",
+        lname: family_name || "",
+        email: email,
+        googleId: sub,
+        role: "candidate",
+        avatarImage: picture || null,
+      });
+      await user.save();
+    } else if (!user.googleId) {
+      user.googleId = sub;
+      await user.save();
+    }
+
+    const jwtToken = jwt.sign({ _id: user._id, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
+
+    res.json({ message: "Google login successful", token: jwtToken, user: safeUser(user) });
+  } catch (err) {
+    console.error("Google auth error:", err);
+    res.status(500).json({ message: "Google authentication failed." });
   }
 };

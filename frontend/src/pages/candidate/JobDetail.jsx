@@ -6,6 +6,12 @@ import 'leaflet/dist/leaflet.css'
 import Topnav from '../../components/Topnav'
 import api from '../../api/axios'
 
+const resolveUrl = (src) => {
+  if (!src) return null
+  if (src.startsWith('http')) return src
+  return `http://localhost:8080${src}`
+}
+
 // Fix Leaflet icons
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -71,6 +77,8 @@ export default function JobDetail() {
     ? `https://www.google.com/maps?q=${job.coordinates.lat},${job.coordinates.lng}`
     : `https://www.google.com/maps/search/${encodeURIComponent([job.location?.wilaya, job.location?.city, 'Algeria'].filter(Boolean).join(' '))}`
 
+  const isClosed = !job.isOpen || (job.deadline && new Date(job.deadline) < new Date());
+
   return (
     <div className="app-layout">
       <Topnav />
@@ -97,13 +105,13 @@ export default function JobDetail() {
             <div className="card" style={{ padding: 32 }}>
               <div style={{ display:'flex', alignItems:'flex-start', gap:18, marginBottom:24 }}>
                 {/* Company logo */}
-                <div className="jd-company-logo">
-                  {company.companyLogo
-                    ? <img src={company.companyLogo} alt={company.company} />
-                    : <span style={{ background: company.avatarColor || '#7c3aed' }}>
-                        {(company.company || 'Co').slice(0, 2).toUpperCase()}
-                      </span>
-                  }
+                <div className="jd-company-logo" style={{ position: 'relative', background: company.avatarColor || '#7c3aed' }}>
+                  <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800, fontSize: 18 }}>
+                    {(company.company || 'Co').slice(0, 2).toUpperCase()}
+                  </span>
+                  {company.companyLogo && (
+                    <img src={resolveUrl(company.companyLogo)} alt={company.company} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
+                  )}
                 </div>
                 <div style={{ flex: 1 }}>
                   <h1 style={{ fontFamily:'var(--font-headline)', fontSize:26, fontWeight:800, letterSpacing:'-0.03em', marginBottom:6 }}>
@@ -176,7 +184,12 @@ export default function JobDetail() {
             </div>
 
             {/* Apply section */}
-            {!showApply ? (
+            {isClosed ? (
+              <div className="card" style={{ background: 'var(--warning-bg)', borderColor: 'rgba(245,158,11,0.3)', color: 'var(--warning)', padding: '16px 20px', display: 'flex', gap: 10, alignItems: 'center' }}>
+                <span className="material-symbols-outlined">block</span>
+                <div style={{ fontSize: 14, fontWeight: 500 }}>This job is no longer available.</div>
+              </div>
+            ) : !showApply ? (
               <button
                 className="btn btn-primary"
                 style={{ alignSelf:'flex-start', padding:'12px 32px', fontSize:15 }}
@@ -199,7 +212,7 @@ export default function JobDetail() {
                     <div className="form-group" style={{ marginBottom:18 }}>
                       <label className="form-label">Choose your CV</label>
                       <select className="form-select" value={selectedCv} onChange={e => setSelectedCv(e.target.value)}>
-                        <option value="">— Select a CV —</option>
+                        <option value="">Select a CV </option>
                         {cvs.map(cv => <option key={cv._id} value={cv._id}>{cv.fileName}</option>)}
                       </select>
                     </div>
@@ -287,11 +300,11 @@ export default function JobDetail() {
                     doubleClickZoom={false}
                   >
                     <TileLayer
-                      url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+                      url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                       attribution=""
                     />
                     <Marker position={[job.coordinates.lat, job.coordinates.lng]}>
-                      <Popup>{job.title} — {company.company}</Popup>
+                      <Popup>{job.title} {company.company}</Popup>
                     </Marker>
                   </MapContainer>
                 </div>

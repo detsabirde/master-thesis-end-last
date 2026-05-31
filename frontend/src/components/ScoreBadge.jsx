@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-// Returns a smooth gradient color between red → orange → green
+// Returns a smooth gradient color between red orange green
 // based on the score (0-100)
 function scoreColor(score) {
   if (score === null || score === undefined) return '#c4c6cd'
@@ -27,7 +27,7 @@ function scoreColor(score) {
     return `rgb(${r},${g},${b})`
   }
 
-  // 70–100: orange → green
+  // 70–100: orange green
   // interpolate from #f9a825 (70) to #2e7d32 (100)
   const t = (s - 70) / 30
   const r = Math.round(249 + (46  - 249) * t)
@@ -65,7 +65,7 @@ export default function ScoreBadge({ score, showBar = false }) {
         <div className="score-bar-track">
           <div className="score-bar-fill" style={{ width: 0 }} />
         </div>
-        <span className="score-bar-value" style={{ color: 'var(--outline)' }}>—</span>
+        <span className="score-bar-value" style={{ color: 'var(--outline)' }}></span>
       </div>
     )
     return <span className="score-badge score-null">Pending</span>

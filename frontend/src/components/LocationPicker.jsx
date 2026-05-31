@@ -88,8 +88,8 @@ export default function LocationPicker({ selectedWilaya, coordinates, setCoordin
         style={{ width: '100%', height: '100%' }}
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          attribution=""
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; OpenStreetMap contributors"
         />
         <MapController 
           selectedWilaya={selectedWilaya} 
@@ -104,13 +104,13 @@ export default function LocationPicker({ selectedWilaya, coordinates, setCoordin
         top: 10,
         left: 10,
         zIndex: 400, // Above leaflet
-        background: 'rgba(9, 8, 15, 0.85)',
+        background: 'rgba(255, 255, 255, 0.90)',
         backdropFilter: 'blur(8px)',
         border: '1px solid var(--glass-border)',
         padding: '8px 12px',
         borderRadius: 'var(--radius-sm)',
         fontSize: '12px',
-        color: 'var(--text-primary)',
+        color: 'var(--text-secondary)',
         display: 'flex',
         alignItems: 'center',
         gap: '8px',

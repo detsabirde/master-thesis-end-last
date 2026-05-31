@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Topnav from '../../components/Topnav'
+import CandidateProfileModal from '../../components/CandidateProfileModal'
 import api from '../../api/axios'
 
 export default function AdminUsers() {
+  const navigate = useNavigate()
   const [users, setUsers]     = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch]   = useState('')
   const [roleFilter, setRole] = useState('all')
   const [msg, setMsg]         = useState({ type:'', text:'' })
+  const [profileModal, setProfileModal] = useState(null)
+
+  const viewProfile = (u) => {
+    if (u.role === 'candidate') setProfileModal(u)
+    else if (u.role === 'recruiter') navigate(`/company/${u._id}`)
+  }
 
   const fetch = () => {
     setLoading(true)
@@ -78,7 +87,7 @@ export default function AdminUsers() {
                     </div>
                   </td>
                   <td><span className={`badge ${u.role==='recruiter'?'badge-reviewed':u.role==='admin'?'badge-accepted':'badge-default'}`}>{u.role}</span></td>
-                  <td style={{ fontSize:13,color:'var(--text-secondary)' }}>{u.company||'—'}</td>
+                  <td style={{ fontSize:13,color:'var(--text-secondary)' }}>{u.company||''}</td>
                   <td style={{ fontSize:12,color:'var(--text-muted)' }}>{new Date(u.createdAt).toLocaleDateString()}</td>
                   <td>
                     {u.role==='recruiter' && (
@@ -88,7 +97,15 @@ export default function AdminUsers() {
                     )}
                   </td>
                   <td>
-                    <button className="btn btn-danger btn-sm" onClick={() => deleteUser(u._id)}>Delete</button>
+                    <div className="flex gap-8">
+                      {u.role !== 'admin' && (
+                        <button className="btn btn-ghost btn-sm" onClick={() => viewProfile(u)}>
+                          <span className="material-symbols-outlined" style={{ fontSize: 14 }}>visibility</span>
+                          Profile
+                        </button>
+                      )}
+                      <button className="btn btn-danger btn-sm" onClick={() => deleteUser(u._id)}>Delete</button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -96,6 +113,9 @@ export default function AdminUsers() {
           </table>
         </div>
       </main>
+
+      {profileModal && <CandidateProfileModal candidate={profileModal} onClose={() => setProfileModal(null)} />}
     </div>
   )
 }
+

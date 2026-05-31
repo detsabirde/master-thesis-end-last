@@ -19,32 +19,8 @@ export default function CVAnalysis() {
     setLoading(true); setAnalysis(null)
     try {
       const cv = cvs.find(c => c._id === selectedCv)
-      const prompt = `You are a professional career coach. Analyse this CV filename context and provide detailed feedback.
-
-CV filename: ${cv?.fileName}
-Candidate has uploaded this CV to a recruitment platform.
-
-Provide a structured analysis with:
-1. **Overall Score** (out of 100) with brief justification
-2. **Strengths** (3-4 bullet points)
-3. **Weaknesses / Areas to Improve** (3-4 bullet points)
-4. **ATS Optimization Tips** (2-3 specific tips to pass Applicant Tracking Systems)
-5. **Missing Sections** (what sections should be added)
-6. **Top 3 Recommendations** for immediate improvement
-
-Be specific, constructive, and actionable. Format with clear headers.`
-
-      const res = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-20250514',
-          max_tokens: 1200,
-          messages: [{ role:'user', content: prompt }]
-        })
-      })
-      const data = await res.json()
-      setAnalysis(data.content?.[0]?.text || 'Analysis failed.')
+      const res = await api.post('/ai/analyse-cv', { fileName: cv?.fileName })
+      setAnalysis(res.data.text || 'Analysis failed.')
     } catch { setAnalysis('Error during analysis.') }
     finally { setLoading(false) }
   }
@@ -56,7 +32,7 @@ Be specific, constructive, and actionable. Format with clear headers.`
         <div className="feature-hero">
           <div style={{fontSize:11,letterSpacing:'0.1em',color:'rgba(255,255,255,0.6)',marginBottom:6,textTransform:'uppercase',fontWeight:700}}>AI-Powered</div>
           <h1 style={{fontSize:26,fontWeight:800,color:'white',letterSpacing:'-0.03em',marginBottom:8}}>CV Analysis</h1>
-          <p style={{color:'rgba(255,255,255,0.75)',fontSize:14}}>Get instant AI feedback on your CV — strengths, weaknesses, ATS tips and improvement recommendations</p>
+          <p style={{color:'rgba(255,255,255,0.75)',fontSize:14}}>Get instant AI feedback on your CV strengths, weaknesses, ATS tips and improvement recommendations</p>
         </div>
 
         <div className="card" style={{marginBottom:20}}>
@@ -65,7 +41,7 @@ Be specific, constructive, and actionable. Format with clear headers.`
             <select className="form-select" style={{flex:1}} value={selectedCv}
               onChange={e => setSel(e.target.value)}
               onFocus={loadCvs}>
-              <option value="">— Choose a CV from your uploads —</option>
+              <option value="">Choose a CV from your uploads </option>
               {cvs.map(cv => <option key={cv._id} value={cv._id}>{cv.fileName}</option>)}
             </select>
             <button className="btn btn-primary" onClick={analyse} disabled={!selectedCv||loading} style={{whiteSpace:'nowrap'}}>

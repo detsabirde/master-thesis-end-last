@@ -3,6 +3,13 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import Topnav from '../../components/Topnav'
 import api from '../../api/axios'
 
+/** Resolve relative /uploads/ paths to full backend URL */
+const resolveUrl = (src) => {
+  if (!src) return null
+  if (src.startsWith('http')) return src
+  return `http://localhost:8080${src}`
+}
+
 const CONTRACT_COLORS = {
   CDI:'#10b981', CDD:'#f59e0b', Freelance:'#8b5cf6',
   Internship:'#3b82f6', 'Part-time':'#ec4899',
@@ -54,20 +61,20 @@ export default function CompanyProfile() {
       <main style={{ paddingTop: 'var(--topnav-h)' }}>
 
         {/* ── Banner ─────────────────────────────────────── */}
-        <div className="company-banner">
-          {company.companyBanner
-            ? <img src={company.companyBanner} alt="" className="company-banner-img" />
-            : <div className="company-banner-default" />
-          }
+        <div className="company-banner" style={{ position: 'relative' }}>
+          <div className="company-banner-default" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+          {company.companyBanner && (
+            <img src={resolveUrl(company.companyBanner)} alt="" className="company-banner-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} onError={(e) => e.target.style.display = 'none'} />
+          )}
 
           {/* Overlapping logo avatar */}
-          <div className="company-logo-avatar">
-            {company.companyLogo
-              ? <img src={company.companyLogo} alt={company.company} />
-              : <span style={{ background: `linear-gradient(135deg, ${company.avatarColor || '#7c3aed'}, #ec4899)` }}>
-                  {initials}
-                </span>
-            }
+          <div className="company-logo-avatar" style={{ position: 'relative', background: `linear-gradient(135deg, ${company.avatarColor || '#7c3aed'}, #ec4899)` }}>
+            <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 800, fontSize: 32 }}>
+              {initials}
+            </span>
+            {company.companyLogo && (
+              <img src={resolveUrl(company.companyLogo)} alt={company.company} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} onError={(e) => e.target.style.display = 'none'} />
+            )}
           </div>
         </div>
 
@@ -76,8 +83,13 @@ export default function CompanyProfile() {
           <div style={{ paddingTop: 72, marginBottom: 32 }}>
             <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', flexWrap:'wrap', gap:16 }}>
               <div>
-                <h1 style={{ fontFamily:'var(--font-headline)', fontSize:30, fontWeight:800, letterSpacing:'-0.03em', marginBottom:6 }}>
+                <h1 style={{ fontFamily:'var(--font-headline)', fontSize:30, fontWeight:800, letterSpacing:'-0.03em', marginBottom:6, display:'flex', alignItems:'center', gap:8 }}>
                   {company.company || `${company.fname} ${company.lname}`}
+                  {company.isApproved && (
+                    <span className="verified-badge verified-badge--lg" title="Verified Company">
+                      <span className="material-symbols-outlined">check</span>
+                    </span>
+                  )}
                 </h1>
                 {company.companySector && (
                   <div style={{ fontSize:14, color:'var(--text-secondary)' }}>{company.companySector}</div>
@@ -95,9 +107,9 @@ export default function CompanyProfile() {
           {/* ── Quick-glance metadata grid ─────────────── */}
           <div className="company-meta-grid">
             {[
-              { icon:'category',     label:'Sector',    value: company.companySector  || '—' },
-              { icon:'group',        label:'Team Size',  value: company.companySize ? `${company.companySize} employees` : '—' },
-              { icon:'location_on',  label:'Wilaya',     value: company.companyWilaya  || '—' },
+              { icon:'category',     label:'Sector',    value: company.companySector  || '' },
+              { icon:'group',        label:'Team Size',  value: company.companySize ? `${company.companySize} employees` : '' },
+              { icon:'location_on',  label:'Location',   value: company.companyCity ? `${company.companyCity}, ${company.companyWilaya || ''}, Algeria` : (company.companyWilaya || '') },
               { icon:'work',         label:'Open Jobs',  value: `${jobs.length} position${jobs.length !== 1 ? 's' : ''}` },
             ].map(({ icon, label, value }) => (
               <div key={label} className="company-meta-card">

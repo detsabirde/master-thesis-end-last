@@ -46,11 +46,11 @@ export default function Profile() {
 
   const [companyForm, setCompanyForm] = useState({
     company: "", companyAbout: "", companySector: "",
-    companySize: "", companyWilaya: "", companyWebsite: "",
+    companySize: "", companyWilaya: "", companyCity: "", companyWebsite: "",
     companyLat: "", companyLng: "",
   });
 
-  // Image URLs stored separately — kept as relative paths from backend
+  // Image URLs stored separately kept as relative paths from backend
   const [avatarImg,   setAvatarImg]   = useState(null); // relative or null
   const [logoImg,     setLogoImg]     = useState(null); // relative or null
   const [bannerImg,   setBannerImg]   = useState(null); // relative or null
@@ -90,6 +90,7 @@ export default function Profile() {
           companySector:  u.companySector  || "",
           companySize:    u.companySize    || "",
           companyWilaya:  u.companyWilaya  || "",
+          companyCity:    u.companyCity    || "",
           companyWebsite: u.companyWebsite || "",
           companyLat:     u.companyCoordinates?.lat != null ? String(u.companyCoordinates.lat) : "",
           companyLng:     u.companyCoordinates?.lng != null ? String(u.companyCoordinates.lng) : "",
@@ -183,6 +184,7 @@ export default function Profile() {
         companySector: companyForm.companySector,
         companySize:   companyForm.companySize,
         companyWilaya: companyForm.companyWilaya,
+        companyCity:   companyForm.companyCity,
         companyWebsite:companyForm.companyWebsite,
         companyCoordinates: {
           lat: companyForm.companyLat ? parseFloat(companyForm.companyLat) : null,
@@ -240,12 +242,12 @@ export default function Profile() {
         )}
 
         {/* ══════════════════════════════════════
-            TAB 1 — Personal Info
+            TAB 1 Personal Info
             ══════════════════════════════════════ */}
         {activeTab === 'personal' && (
           <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: 24, alignItems: "start" }}>
 
-            {/* Left — Avatar card */}
+            {/* Left Avatar card */}
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
 
@@ -339,7 +341,7 @@ export default function Profile() {
               </div>
             </div>
 
-            {/* Right — Personal Form */}
+            {/* Right Personal Form */}
             <form onSubmit={saveProfile}>
               {msg.text && <div className={`alert alert-${msg.type}`} style={{ marginBottom:16 }}>{msg.text}</div>}
 
@@ -412,7 +414,7 @@ export default function Profile() {
 
               <div style={{ display:"flex", justifyContent:"flex-end" }}>
                 <button type="submit" className="btn btn-primary" disabled={saving}>
-                  {saving ? <><span className="spinner" /> Saving…</> : "✓ Save Changes"}
+                  {saving ? <><span className="spinner" /> Saving…</> : "Save Changes"}
                 </button>
               </div>
             </form>
@@ -420,7 +422,7 @@ export default function Profile() {
         )}
 
         {/* ══════════════════════════════════════
-            TAB 2 — Company Profile (recruiter)
+            TAB 2 Company Profile (recruiter)
             ══════════════════════════════════════ */}
         {activeTab === 'company' && isRecruiter && (
           <form onSubmit={saveCompany}>
@@ -496,9 +498,15 @@ export default function Profile() {
                       <label className="form-label">Company Banner</label>
                       <div
                         className="img-upload-banner-preview"
-                        style={bannerUrl ? { backgroundImage:`url(${bannerUrl})` } : {}}
                       >
-                        {!bannerUrl && (
+                        {bannerUrl ? (
+                          <img
+                            src={bannerUrl}
+                            alt="Company banner"
+                            style={{ position:'absolute', inset:0, width:'100%', height:'100%', objectFit:'cover', display:'block', borderRadius:'inherit' }}
+                            onError={() => setBannerImg(null)}
+                          />
+                        ) : (
                           <span className="material-symbols-outlined" style={{ fontSize:32, color:"var(--text-muted)", opacity:0.4 }}>image</span>
                         )}
                         {/* Remove button (top-right when banner exists) */}
@@ -530,7 +538,7 @@ export default function Profile() {
                         </button>
                       </div>
                       <div style={{ fontSize:11, color:"var(--text-muted)", marginTop:6 }}>
-                        Wide image shown at the top of your company profile page (1200×400px recommended).
+                        Wide image shown at the top of your company profile page.
                       </div>
                     </div>
 
@@ -547,23 +555,33 @@ export default function Profile() {
                     <div className="form-group">
                       <label className="form-label">Sector / Industry</label>
                       <select className="form-select" name="companySector" value={companyForm.companySector} onChange={handleCo}>
-                        <option value="">— Select sector —</option>
+                        <option value="">Select sector </option>
                         {SECTORS.map(s => <option key={s}>{s}</option>)}
                       </select>
                     </div>
                     <div className="form-group">
                       <label className="form-label">Company Size</label>
                       <select className="form-select" name="companySize" value={companyForm.companySize} onChange={handleCo}>
-                        <option value="">— Select size —</option>
+                        <option value="">Select size </option>
                         {COMPANY_SIZES.map(s => <option key={s} value={s}>{s} employees</option>)}
                       </select>
                     </div>
                     <div className="form-group">
-                      <label className="form-label">Wilaya (HQ)</label>
+                      <label className="form-label">Location (Wilaya)</label>
                       <select className="form-select" name="companyWilaya" value={companyForm.companyWilaya} onChange={handleCo}>
-                        <option value="">— Select wilaya —</option>
+                        <option value="">Select wilaya </option>
                         {WILAYAS.map(w => <option key={w}>{w}</option>)}
                       </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">City / Commune</label>
+                      <input className="form-input" name="companyCity" value={companyForm.companyCity} onChange={handleCo}
+                        placeholder="e.g. Sétif center, El Eulma…" />
+                      {companyForm.companyWilaya && companyForm.companyCity && (
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>
+                          📍 {companyForm.companyCity}, {companyForm.companyWilaya}, Algeria
+                        </div>
+                      )}
                     </div>
                     <div className="form-group">
                       <label className="form-label">Website</label>
@@ -588,7 +606,7 @@ export default function Profile() {
                 </div>
               </div>
 
-              {/* Right — Preview column */}
+              {/* Right Preview column */}
               <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
                 <div className="card" style={{ overflow:'hidden', padding:0 }}>
                   <div style={{ fontSize:12, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.08em', padding:'14px 18px', borderBottom:'1px solid var(--glass-border)', color:'var(--text-muted)' }}>
@@ -621,7 +639,14 @@ export default function Profile() {
                   </div>
 
                   <div style={{ padding:'34px 18px 18px' }}>
-                    <div style={{ fontFamily:'var(--font-headline)', fontWeight:700, fontSize:16 }}>{companyForm.company || 'Company Name'}</div>
+                    <div style={{ fontFamily:'var(--font-headline)', fontWeight:700, fontSize:16, display:'flex', alignItems:'center', gap:6 }}>
+                      {companyForm.company || 'Company Name'}
+                      {user?.isApproved && (
+                        <span className="verified-badge" title="Verified Company">
+                          <span className="material-symbols-outlined">check</span>
+                        </span>
+                      )}
+                    </div>
                     <div style={{ fontSize:12, color:'var(--text-muted)', marginTop:3 }}>{companyForm.companySector || 'Industry'}</div>
                     {companyForm.companyAbout && (
                       <p style={{ fontSize:12, color:'var(--text-secondary)', lineHeight:1.65, marginTop:12,
@@ -630,8 +655,10 @@ export default function Profile() {
                       </p>
                     )}
                     <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginTop:12 }}>
-                      {companyForm.companyWilaya && (
-                        <span className="jd-meta-chip" style={{ fontSize:10 }}>📍 {companyForm.companyWilaya}</span>
+                      {(companyForm.companyCity || companyForm.companyWilaya) && (
+                        <span className="jd-meta-chip" style={{ fontSize:10 }}>
+                          📍 {companyForm.companyCity ? `${companyForm.companyCity}, ` : ''}{companyForm.companyWilaya}
+                        </span>
                       )}
                       {companyForm.companySize && (
                         <span className="jd-meta-chip" style={{ fontSize:10 }}>👥 {companyForm.companySize} employees</span>
@@ -680,7 +707,7 @@ export default function Profile() {
         onClose={() => setCropModal(m => ({ ...m, open:false }))}
         onCrop={handleCropped}
         shape="rect"
-        aspectRatio={3}
+        aspectRatio={2.5}
         title="Crop your company banner"
       />
     </div>

@@ -115,12 +115,12 @@ export default function UploadCV() {
                     </div>
                   </div>
                   <div className="flex gap-8">
-                    {/* View — PDF opens inline, DOCX renders as HTML */}
+                    {/* View PDF opens inline, DOCX renders as HTML */}
                     <button className="btn btn-ghost btn-sm" onClick={()=>previewCV(cv._id)}>
                       <span className="material-symbols-outlined" style={{fontSize:14}}>visibility</span>
                       View
                     </button>
-                    {/* Download — always downloads original */}
+                    {/* Download always downloads original */}
                     <button className="btn btn-ghost btn-sm" onClick={()=>downloadCV(cv._id, cv.fileName)}>
                       <span className="material-symbols-outlined" style={{fontSize:14}}>download</span>
                       Download

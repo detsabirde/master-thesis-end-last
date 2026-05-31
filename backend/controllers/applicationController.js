@@ -2,6 +2,18 @@ const Application = require("../models/Application");
 const Job = require("../models/Job");
 const CV = require("../models/CV");
 const aiService = require("../services/aiService");
+const nodemailer = require("nodemailer");
+
+// Store cancellation timers
+const emailTimers = {};
+
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
+  auth: {
+    user: process.env.EMAIL_USER || 'no-reply@tawdify.com',
+    pass: process.env.EMAIL_PASS || 'dummy'
+  }
+});
 
 // ─────────────────────────────────────────────
 // POST /api/applications/:jobId
@@ -111,13 +123,16 @@ exports.getJobApplications = async (req, res) => {
 exports.updateApplicationStatus = async (req, res) => {
   try {
     const { status } = req.body;
-    const validStatuses = ["pending", "reviewed", "accepted", "rejected"];
+    const validStatuses = ["pending", "accepted", "rejected"];
 
     if (!validStatuses.includes(status)) {
       return res.status(400).json({ message: "Invalid status value." });
     }
 
-    const application = await Application.findById(req.params.id).populate("job");
+    const application = await Application.findById(req.params.id)
+      .populate("job")
+      .populate("candidate");
+
     if (!application) return res.status(404).json({ message: "Application not found." });
 
     if (application.job.createdBy.toString() !== req.user._id) {
@@ -127,18 +142,52 @@ exports.updateApplicationStatus = async (req, res) => {
     application.status = status;
     await application.save();
 
-    // ─── Auto-reject logic ───────────────────────────────────────────
-    // If this candidate just got accepted, reject ALL their other applications
-    // We use updateMany to do it in a single DB operation — no loop needed
+    // Clear any existing delayed email for this application if status is changed
+    if (emailTimers[application._id]) {
+      clearTimeout(emailTimers[application._id]);
+      delete emailTimers[application._id];
+    }
+
+    // ─── Auto-reject & Email logic ───────────────────────────────────
     if (status === "accepted") {
       await Application.updateMany(
         {
-          candidate: application.candidate, // same candidate
+          candidate: application.candidate._id, // same candidate
           _id: { $ne: application._id },    // every application EXCEPT this one
-          status: { $ne: "rejected" },       // skip ones already rejected (no need to touch them)
+          status: { $ne: "rejected" },       // skip ones already rejected
         },
         { status: "rejected" }
       );
+
+      // Schedule email sending with a 15 second delay
+      emailTimers[application._id] = setTimeout(async () => {
+        try {
+          const mailOptions = {
+            from: process.env.EMAIL_USER || '"Tawdify" <no-reply@tawdify.com>',
+            to: application.candidate.email,
+            subject: `Congratulations! You have been accepted for: ${application.job.title}`,
+            html: `
+              <div style="font-family: Arial, sans-serif; color: #333; padding: 20px;">
+                <h2 style="color: #0066ff;">Congratulations, ${application.candidate.fname}!</h2>
+                <p>We are thrilled to inform you that your application for the <strong>${application.job.title}</strong> position has been successful.</p>
+                <p>Our team was very impressed with your background and skills, and we are excited to welcome you aboard.</p>
+                <p>We will be in touch with you shortly with further details and next steps.</p>
+                <br/>
+                <p>Best regards,</p>
+                <p><strong>The Tawdify Team</strong></p>
+              </div>
+            `
+          };
+          
+          console.log(`[Email System] Sending acceptance email to ${application.candidate.email}`);
+          if (process.env.EMAIL_USER && process.env.EMAIL_PASS && process.env.EMAIL_PASS !== 'dummy') {
+            await transporter.sendMail(mailOptions);
+          }
+        } catch (err) {
+          console.error("Failed to send email:", err);
+        }
+        delete emailTimers[application._id];
+      }, 15000); // 15 seconds delay
     }
     // ─────────────────────────────────────────────────────────────────
 
