@@ -2,6 +2,8 @@ import { useState, useRef } from 'react'
 import Topnav from '../../components/Topnav'
 import api from '../../api/axios'
 
+import ReactMarkdown from 'react-markdown'
+
 export default function CVAnalysis() {
   const [cvs, setCvs]         = useState([])
   const [selectedCv, setSel]  = useState('')
@@ -72,7 +74,9 @@ export default function CVAnalysis() {
                 </button>
               </div>
             </div>
-            <div className="ai-response-box">{analysis}</div>
+            <div className="ai-response-box">
+              <ReactMarkdown>{analysis}</ReactMarkdown>
+            </div>
           </div>
         )}
 

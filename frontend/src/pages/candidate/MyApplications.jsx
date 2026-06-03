@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import ReactMarkdown from 'react-markdown'
 import Topnav from '../../components/Topnav'
 import api from '../../api/axios'
 
@@ -177,7 +178,9 @@ function CoverLetterModal({ app, onClose }) {
         </button>
         {letter && (
           <>
-            <div className="ai-response-box">{letter}</div>
+            <div className="ai-response-box" style={{ maxHeight: 380, overflowY: 'auto' }}>
+              <ReactMarkdown>{letter}</ReactMarkdown>
+            </div>
             <div className="flex gap-8" style={{ marginTop: 10, justifyContent: 'flex-end' }}>
               <button className="btn btn-ghost btn-sm" onClick={copy}>
                 <span className="material-symbols-outlined" style={{ fontSize: 14 }}>{copied ? 'check' : 'content_copy'}</span>
@@ -229,7 +232,9 @@ function InterviewPrepModal({ app, onClose }) {
           </div>
         ) : (
           <>
-            <div className="ai-response-box" style={{ maxHeight: 380, overflowY: 'auto' }}>{questions}</div>
+            <div className="ai-response-box" style={{ maxHeight: 380, overflowY: 'auto' }}>
+              <ReactMarkdown>{questions}</ReactMarkdown>
+            </div>
             <div className="flex gap-8" style={{ marginTop: 12, justifyContent: 'flex-end' }}>
               <button className="btn btn-ghost btn-sm" onClick={generate}>
                 <span className="material-symbols-outlined" style={{ fontSize: 14 }}>refresh</span>
